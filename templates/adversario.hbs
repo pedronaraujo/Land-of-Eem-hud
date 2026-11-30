@@ -1,0 +1,25 @@
+{{> "modules/land-of-eem-hud/templates/comum.hbs" mostrarCoragem=temCoragem}}
+{{#if negociar}}<div class="leh-negociar"><span>{{negociar.rotulo}}</span> {{negociar.valor}}</div>{{/if}}
+{{#if habilidades.length}}
+<section class="leh-secao {{#if habFechada}}fechada{{/if}}" data-secao="habs">
+  <h3 data-action="secao"><i class="fa-solid fa-caret-down"></i> Habilidades <small>{{habilidades.length}}</small></h3>
+  <ul class="leh-lista">
+    {{#each habilidades}}
+      <li class="leh-item {{#if aberto}}aberta{{/if}} {{#if inativa}}inativa{{/if}}" data-hab="{{i}}" data-linha="h{{i}}">
+        <div class="leh-item-topo" data-action="expandir">
+          <i class="fa-solid fa-paw leh-item-icone"></i>
+          <div class="leh-item-nome"><span>{{nome}}</span>{{#if (or freq so)}}<small>{{freq}}{{#if (and freq so)}} · {{/if}}{{so}}</small>{{/if}}</div>
+          {{#if @root.dono}}<button type="button" class="leh-mini" data-action="habChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fa-solid fa-comment"></i></button>{{/if}}
+        </div>
+        <div class="leh-item-texto">{{{texto}}}</div>
+      </li>
+    {{/each}}
+  </ul>
+</section>
+{{/if}}
+{{#each secoes}}
+  <section class="leh-secao {{#if fechada}}fechada{{/if}} {{#if perigo}}perigo{{/if}}" data-secao="{{id}}">
+    <h3 data-action="secao"><i class="fa-solid fa-caret-down"></i> {{titulo}}</h3>
+    <div class="leh-texto">{{{html}}}</div>
+  </section>
+{{/each}}

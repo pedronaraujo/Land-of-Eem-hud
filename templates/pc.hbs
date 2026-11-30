@@ -1,0 +1,44 @@
+{{> "modules/land-of-eem-hud/templates/comum.hbs" mostrarCoragem=true}}
+<div class="leh-pm">
+  <span class="leh-rotulo"><i class="fa-solid fa-star"></i> Pontos de Missão</span>
+  <div class="leh-moedas">
+    {{#each pm}}
+      <button type="button" class="leh-moeda {{#if cheio}}cheia{{/if}}" {{#if @root.dono}}data-action="pm"{{/if}} data-cheio="{{cheio}}" data-tooltip="{{#if cheio}}Gastar{{else}}Ganhar{{/if}} 1 Ponto de Missão" aria-label="Ponto de Missão {{n}}"><i class="fa-solid fa-star"></i></button>
+    {{else}}<span class="leh-apagado">Nenhum</span>{{/each}}
+  </div>
+</div>
+<div class="leh-atributos">
+  {{#each atributos}}
+    <div class="leh-atributo">
+      <div class="leh-at-topo"><span>{{nome}}</span><strong>{{valor}}</strong></div>
+      {{#each pericias}}
+        {{#if @root.dono}}
+          <button type="button" class="leh-pericia {{#if alto}}alto{{/if}} {{#if baixo}}baixo{{/if}}" data-action="rolarPericia" data-pericia="{{id}}" data-tooltip="Teste de {{nome}}: 1d12 {{valor}}<br><em>Shift: sem janela</em>"><span>{{nome}}</span><b>{{valor}}</b></button>
+        {{else}}
+          <div class="leh-pericia {{#if alto}}alto{{/if}} {{#if baixo}}baixo{{/if}}"><span>{{nome}}</span><b>{{valor}}</b></div>
+        {{/if}}
+      {{/each}}
+    </div>
+  {{/each}}
+</div>
+{{#if dono}}<button type="button" class="leh-caca" data-action="rolarCacaTesouro" data-tooltip="Rolar Caça ao Tesouro"><i class="fa-solid fa-gem"></i> Caça ao Tesouro <b>{{cacaTesouro}}</b></button>{{/if}}
+{{#each grupos}}
+  <section class="leh-secao {{#if fechada}}fechada{{/if}}" data-secao="{{id}}">
+    <h3 data-action="secao"><i class="fa-solid fa-caret-down"></i> {{nome}} <small>{{itens.length}}</small></h3>
+    <ul class="leh-lista">
+      {{#each itens}}
+        <li class="leh-item {{#if aberto}}aberta{{/if}}" data-item-id="{{id}}" data-linha="{{id}}">
+          <div class="leh-item-topo" data-action="expandir">
+            <img src="{{img}}" alt="">
+            <div class="leh-item-nome"><span>{{nome}}</span>{{#if sub}}<small>{{sub}}</small>{{/if}}</div>
+            {{#if @root.dono}}
+              {{#if usar}}<button type="button" class="leh-btn" data-action="itemUsar" data-tooltip="Usar (automação do Patreon)">Usar</button>{{/if}}
+              <button type="button" class="leh-mini" data-action="itemChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fa-solid fa-comment"></i></button>
+            {{/if}}
+          </div>
+          <div class="leh-item-texto">{{{texto}}}</div>
+        </li>
+      {{/each}}
+    </ul>
+  </section>
+{{/each}}

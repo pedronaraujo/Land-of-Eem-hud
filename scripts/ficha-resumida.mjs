@@ -1,0 +1,310 @@
+// Janela flutuante com a ficha resumida de um token (PC, adversário, PNJ ou montaria).
+import { ID, CONDICOES, PERICIAS, contexto, esc } from './dados.mjs'
+
+const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api
+const SISTEMA = '../../../systems/land-of-eem-rpg/system'
+export const TEMPLATES = { pc: 'pc.hbs', adv: 'adversario.hbs', npc: 'npc.hbs', montaria: 'montaria.hbs' }
+export const tpl = (n) => `modules/${ID}/templates/${n}`
+
+// Rolagens e chat do próprio sistema (mesmas janelas e cartões da ficha). Caminho relativo: funciona com prefixo de rota.
+let sistema = null
+async function sis() {
+  if (sistema) return sistema
+  try {
+    const [dice, dialog, chat] = await Promise.all([import(`${SISTEMA}/dice.js`), import(`${SISTEMA}/dialog.js`), import(`${SISTEMA}/chat.js`)])
+    sistema = { dice, dialog, chat }
+  } catch (err) {
+    console.warn(`${ID} | não consegui carregar as rolagens do sistema; usando rolagem simples.`, err)
+    sistema = {}
+  }
+  return sistema
+}
+const comDialogo = (s, ev) => (s.dialog?.showDialog ? s.dialog.showDialog(ev) : !ev?.shiftKey)
+
+/** Uma janela por token (ou por ator, se não houver token). */
+const abertas = new Map()
+const chaveDe = (token, actor) => token?.document?.id ?? token?.id ?? actor?.id
+
+export class FichaResumida extends HandlebarsApplicationMixin(ApplicationV2) {
+  static DEFAULT_OPTIONS = {
+    classes: ['leh-ficha'],
+    tag: 'section',
+    window: { frame: true, positioned: true, resizable: false, minimizable: true, title: 'Ficha resumida' },
+    position: { width: 340, height: 'auto' },
+    actions: {
+      abrirFicha: FichaResumida.#abrirFicha,
+      fixar: FichaResumida.#fixar,
+      coragem: FichaResumida.#coragem,
+      rolarCoragem: FichaResumida.#rolarCoragem,
+      rolarAtaque: FichaResumida.#rolarAtaque,
+      rolarPavor: FichaResumida.#rolarPavor,
+      rolarPericia: FichaResumida.#rolarPericia,
+      rolarCacaTesouro: FichaResumida.#rolarCacaTesouro,
+      rolarFormula: FichaResumida.#rolarFormula,
+      pm: FichaResumida.#pm,
+      condicao: FichaResumida.#condicao,
+      condicaoAlvo: FichaResumida.#condicaoAlvo,
+      expandir: FichaResumida.#expandir,
+      itemChat: FichaResumida.#itemChat,
+      itemUsar: FichaResumida.#itemUsar,
+      habChat: FichaResumida.#habChat,
+      secao: FichaResumida.#secao,
+    },
+  }
+
+  static PARTS = { corpo: { template: tpl('ficha.hbs') } }
+
+  /** Abre (ou traz para frente) a ficha do token. Fichas não fixadas de outros tokens fecham. */
+  static abrir(token, { junto = false } = {}) {
+    const actor = token?.actor
+    if (!actor || !FichaResumida.podeVer(actor)) return null
+    const k = chaveDe(token, actor)
+    for (const [outra, app] of abertas) if (outra !== k && !app.fixada) app.close()
+    let app = abertas.get(k)
+    if (!app) {
+      app = new FichaResumida({ id: `leh-ficha-${k}`, token, actor })
+      abertas.set(k, app)
+    }
+    app.aberturaJunto = junto
+    app.render({ force: true, position: app.rendered ? undefined : app.posicaoAoLado() })
+    return app
+  }
+
+  static alternar(token) {
+    const app = abertas.get(chaveDe(token, token?.actor))
+    if (app?.rendered) { app.close(); return null }
+    return FichaResumida.abrir(token)
+  }
+
+  /** Fecha as fichas abertas junto com o HUD do token (as fixadas ficam). */
+  static fecharDoHUD() {
+    for (const app of abertas.values()) if (app.aberturaJunto && !app.fixada) app.close()
+  }
+
+  static paraAtor(actor) {
+    return [...abertas.values()].filter((a) => a.actor === actor || a.actor?.uuid === actor?.uuid || a.actor?.id === actor?.id && !actor?.isToken)
+  }
+  static paraToken(tokenDoc) { const a = abertas.get(tokenDoc?.id); return a ? [a] : [] }
+  static todas() { return [...abertas.values()] }
+
+  /** PC: dono ou Observador. Adversário, PNJ e montaria: só dono (o Mestre é dono de tudo). */
+  static podeVer(actor) {
+    if (!actor || !Object.hasOwn(TEMPLATES, tipoFicha(actor.type))) return false
+    if (actor.isOwner) return true
+    return actor.type === 'player' && actor.testUserPermission(game.user, 'OBSERVER')
+  }
+
+  constructor(options = {}) {
+    super(options)
+    this.token = options.token ?? null
+    this.actor = options.actor ?? options.token?.actor
+    this.fixada = false
+    this.aberto = new Set()
+    this.secoes = new Map()
+  }
+
+  get title() { return { player: 'Personagem', adversary: 'Adversário', npc: 'PNJ', mount: 'Montaria' }[this.actor?.type] ?? 'Ficha resumida' }
+
+  /** Ao lado direito do token na tela (depois das colunas do HUD do token). */
+  posicaoAoLado() {
+    const t = this.token?.object ?? this.token
+    const larg = this.options.position.width
+    try {
+      if (!t?.center || !canvas?.ready) throw new Error()
+      const esc = canvas.stage.scale.x
+      const c = canvas.clientCoordinatesFromCanvas(t.center)
+      const meia = (t.w * esc) / 2
+      let left = c.x + meia + 70
+      if (left + larg > window.innerWidth - 310) left = c.x - meia - 70 - larg
+      const top = Math.max(10, Math.min(c.y - (t.h * esc) / 2 - 40, window.innerHeight - 520))
+      return { left: Math.max(10, left), top }
+    } catch { return { left: 120, top: 100 } }
+  }
+
+  async _prepareContext() {
+    const a = this.actor
+    const s = a.system
+    const enrich = (h) => foundry.applications.ux.TextEditor.implementation.enrichHTML(h ?? '', { relativeTo: a, rollData: a.getRollData?.(), secrets: a.isOwner })
+    const patreon = game.modules.get('eem-patreon')
+    const usarPatreon = patreon?.active && typeof patreon.api?.usarItem === 'function'
+    const items = []
+    for (const i of a.items) {
+      if (!['ability', 'perk', 'quirk', 'gear'].includes(i.type)) continue
+      items.push({ id: i.id, name: i.name, type: i.type, img: i.img, sort: i.sort, system: { ...i.system, enrichedDescription: await enrich(i.system.description) } })
+    }
+    const descricao = ['adversary', 'npc', 'mount'].includes(a.type) ? await enrich(s.description) : ''
+    const ctx = contexto({
+      name: a.name,
+      img: this.token?.document?.texture?.src ?? this.token?.texture?.src ?? a.img,
+      system: s, items,
+      statuses: a.statuses,
+      efeitos: CONFIG.statusEffects ?? [],
+      descricao,
+      podeUsar: (i) => usarPatreon && ['ability', 'perk'].includes(i.type),
+    }, a.type)
+    ctx.parcial = tpl(TEMPLATES[ctx.tipo])
+    ctx.dono = a.isOwner
+    ctx.fixada = this.fixada
+    ctx.gm = game.user.isGM
+    for (const c of ctx.condicoes ?? []) c.dica = `<strong>${esc(c.nome)}</strong>${game.i18n.has?.(`EEM.${c.id}Description`) ? game.i18n.localize(`EEM.${c.id}Description`) : ''}`
+    const marcar = (lista) => lista?.forEach((x) => { x.aberto = this.aberto.has(x.id ?? `h${x.i}`) })
+    const fechada = (id, padrao) => (this.secoes.has(id) ? !this.secoes.get(id) : padrao)
+    marcar(ctx.habilidades)
+    ctx.habFechada = fechada('habs', false)
+    for (const g of ctx.grupos ?? []) { marcar(g.itens); g.fechada = fechada(g.id, false) }
+    // Vulnerabilidades ficam abertas; Combate (tática) começa fechado.
+    ctx.secoes?.forEach((x, n) => { x.id = `s${n}`; x.fechada = fechada(x.id, !x.perigo) })
+    this._ctx = ctx
+    return ctx
+  }
+
+  async _onRender(context, options) {
+    await super._onRender(context, options)
+    this.element.dataset.leh = context.tipo
+    if (context.tipoAdv) this.element.style.setProperty('--leh-tipo', context.tipoAdv.cor)
+    // Botão de fixar no cabeçalho (ao lado do fechar).
+    const header = this.window?.header ?? this.element.querySelector('.window-header')
+    if (header && !header.querySelector('.leh-fixar')) {
+      const mk = (cls, icon, acao, dica) => {
+        const b = document.createElement('button')
+        b.type = 'button'; b.className = `header-control icon fa-solid ${icon} ${cls}`; b.dataset.action = acao; b.dataset.tooltip = dica
+        b.setAttribute('aria-label', dica)
+        return b
+      }
+      const fechar = header.querySelector('[data-action="close"]')
+      header.insertBefore(mk('leh-abrir', 'fa-book-open', 'abrirFicha', 'Abrir a ficha completa'), fechar)
+      header.insertBefore(mk('leh-fixar', 'fa-thumbtack', 'fixar', 'Fixar: não fecha junto com o HUD do token'), fechar)
+    }
+    header?.querySelector('.leh-fixar')?.classList.toggle('ativo', this.fixada)
+  }
+
+  _onClose(options) {
+    super._onClose?.(options)
+    for (const [k, app] of abertas) if (app === this) abertas.delete(k)
+  }
+
+  // ------------------------------------------------------------------------------------- ações
+  static #abrirFicha() { this.actor.sheet?.render({ force: true }) }
+
+  static #fixar() {
+    this.fixada = !this.fixada
+    this.window?.header?.querySelector('.leh-fixar')?.classList.toggle('ativo', this.fixada)
+  }
+
+  static async #coragem(event, target) {
+    const c = this.actor.system.courage
+    const delta = parseInt(target.dataset.delta) * (event.shiftKey ? 5 : 1)
+    const max = c.max || 999
+    await this.actor.update({ 'system.courage.value': Math.clamp((c.value ?? 0) + delta, 0, max) })
+  }
+
+  static async #rolarCoragem(event) {
+    const s = await sis()
+    if (s.dice?.rollAdversaryCourage) return s.dice.rollAdversaryCourage(this.actor, comDialogo(s, event))
+    ui.notifications.warn('Rolagem de Coragem do sistema indisponível.')
+  }
+
+  static async #rolarAtaque(event) {
+    const s = await sis()
+    if (s.dice?.rollAttack) return s.dice.rollAttack(this.actor, comDialogo(s, event))
+    return rolarSimples(this.actor, parseInt(this.actor.system.attack) || 0, 'Ataque')
+  }
+
+  static async #rolarPavor(event) {
+    const s = await sis()
+    if (s.dice?.rollDread) return s.dice.rollDread(this.actor, comDialogo(s, event))
+    const { dreadDie, dreadMod } = this.actor.system
+    return new Roll(`1${dreadDie}${dreadMod ? (dreadMod > 0 ? '+' : '') + dreadMod : ''}`).toMessage({ speaker: ChatMessage.getSpeaker({ actor: this.actor }), flavor: 'Pavor' })
+  }
+
+  static async #rolarPericia(event, target) {
+    const p = target.dataset.pericia
+    const s = await sis()
+    if (s.dice?.rollSkill) return s.dice.rollSkill(this.actor, p, comDialogo(s, event))
+    return rolarSimples(this.actor, parseInt(this.actor.system.skills?.[p]) || 0, PERICIAS[p] ?? p)
+  }
+
+  static async #rolarCacaTesouro(event) {
+    const s = await sis()
+    if (s.dice?.rollTreasureHunting) return s.dice.rollTreasureHunting(this.actor, comDialogo(s, event))
+  }
+
+  static async #rolarFormula(event, target) {
+    const hab = this._ctx?.habilidades?.[target.closest('[data-hab]')?.dataset.hab]
+    const roll = await new Roll(target.dataset.formula).evaluate()
+    await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor: this.actor }), flavor: hab ? `${this.actor.name}: ${hab.nome}` : this.actor.name })
+  }
+
+  /** Clique numa moeda: cheia gasta 1 Ponto de Missão; vazia ganha 1. */
+  static async #pm(_event, target) {
+    const qp = this.actor.system.qp
+    const v = (qp.value ?? 0) + (target.dataset.cheio === 'true' ? -1 : 1)
+    await this.actor.update({ 'system.qp.value': Math.max(0, v) })
+  }
+
+  static async #condicao(_event, target) {
+    await this.actor.toggleStatusEffect(target.dataset.status)
+  }
+
+  /** Condição citada numa habilidade de adversário: aplica nos alvos marcados; sem alvo, mostra a regra no chat. */
+  static async #condicaoAlvo(_event, target) {
+    const id = target.dataset.status
+    const alvos = [...game.user.targets].map((t) => t.actor).filter(Boolean)
+    if (!alvos.length) {
+      return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this.actor }), content: `<h4>${CONDICOES[id] ?? id}</h4>${game.i18n.localize(`EEM.${id}Description`)}` })
+    }
+    for (const a of alvos) {
+      if (a.isOwner) await a.toggleStatusEffect(id, { active: true })
+      else ui.notifications.warn(`Sem permissão para alterar ${a.name}.`)
+    }
+    ui.notifications.info(`${CONDICOES[id] ?? id}: ${alvos.map((a) => a.name).join(', ')}`)
+  }
+
+  static #expandir(event, target) {
+    if (event.target.closest('a[href], a.content-link, a.inline-roll, a[data-action]:not([data-action="expandir"]), button:not([data-action="expandir"])')) return
+    const linha = target.closest('[data-linha]')
+    const k = linha?.dataset.linha
+    if (!k) return
+    if (this.aberto.has(k)) this.aberto.delete(k); else this.aberto.add(k)
+    linha.classList.toggle('aberta', this.aberto.has(k))
+  }
+
+  static #secao(_event, target) {
+    const sec = target.closest('[data-secao]')
+    const aberta = sec.classList.toggle('fechada') === false
+    this.secoes.set(sec.dataset.secao, aberta)
+  }
+
+  static async #itemChat(_event, target) {
+    const item = this.actor.items.get(target.closest('[data-item-id]')?.dataset.itemId)
+    if (!item) return
+    const s = await sis()
+    if (s.chat?.itemToChat) return s.chat.itemToChat(item)
+    return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this.actor }), content: `<h3>${esc(item.name)}</h3>${item.system.description ?? ''}` })
+  }
+
+  /** Usar com a automação do módulo do Patreon, se estiver ativo. */
+  static async #itemUsar(event, target) {
+    const item = this.actor.items.get(target.closest('[data-item-id]')?.dataset.itemId)
+    const api = game.modules.get('eem-patreon')?.api
+    if (item && api?.usarItem) return api.usarItem(item, { event })
+  }
+
+  static async #habChat(_event, target) {
+    const hab = this._ctx?.habilidades?.[target.closest('[data-hab]')?.dataset.hab]
+    if (!hab) return
+    const content = `<div class="leh-chat"><header><img src="${esc(this._ctx.img)}" alt=""><div><h3>${esc(hab.nome)}</h3><small>${esc(this.actor.name)}</small></div></header>${hab.html}</div>`
+    const dados = { speaker: ChatMessage.getSpeaker({ actor: this.actor }), content }
+    try { ChatMessage.applyMode?.(dados, game.settings.get('core', 'messageMode')) } catch { /* versão sem messageMode */ }
+    await ChatMessage.create(dados)
+  }
+}
+
+export function tipoFicha(tipoAtor) {
+  return { player: 'pc', adversary: 'adv', npc: 'npc', mount: 'montaria' }[tipoAtor]
+}
+
+async function rolarSimples(actor, valor, rotulo) {
+  const roll = await new Roll(`1d12 ${valor < 0 ? '-' : '+'} ${Math.abs(valor)}`).evaluate()
+  return roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: rotulo })
+}
