@@ -1,0 +1,14 @@
+<div class="leh-corpo">
+  <header class="leh-topo">
+    <div class="leh-retrato"><img src="{{img}}" alt=""></div>
+    <div class="leh-nome">
+      <h2>{{nome}}</h2>
+      {{#if linha}}<div class="leh-linha">{{linha}}{{#if nivel}} · Nível {{nivel}}{{/if}}</div>{{else if nivel}}<div class="leh-linha">Nível {{nivel}}</div>{{/if}}
+      {{#if palavras.length}}<div class="leh-tags">{{#each palavras}}<span class="leh-tag">{{this}}</span>{{/each}}</div>{{/if}}
+    </div>
+  </header>
+  {{#if (eq tipo "pc")}}{{> "modules/land-of-eem-hud/templates/pc.hbs"}}{{/if}}
+  {{#if (eq tipo "adv")}}{{> "modules/land-of-eem-hud/templates/adversario.hbs"}}{{/if}}
+  {{#if (eq tipo "npc")}}{{> "modules/land-of-eem-hud/templates/npc.hbs"}}{{/if}}
+  {{#if (eq tipo "montaria")}}{{> "modules/land-of-eem-hud/templates/montaria.hbs"}}{{/if}}
+</div>

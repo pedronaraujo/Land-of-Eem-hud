@@ -1,0 +1,144 @@
+/* Land of Eem HUD — ficha resumida (pergaminho, molduras douradas, como a ficha ilustrada). */
+.leh-ficha {
+  --leh-papel: #FEF1D7;
+  --leh-papel2: #F6E3BC;
+  --leh-tinta: #3B2A17;
+  --leh-tinta2: #7A5C3A;
+  --leh-ouro: #B8892E;
+  --leh-ouro2: #8A6424;
+  --leh-verde: #2F5D3A;
+  --leh-vermelho: #A63A2A;
+  --leh-tipo: #6B4A26;
+  color: var(--leh-tinta);
+  font-family: 'Alegreya', 'Signika', Georgia, serif;
+  font-size: 13px;
+  border: 2px solid var(--leh-ouro2);
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px #E8CC8A inset, 0 6px 22px rgba(0, 0, 0, 0.45);
+}
+.leh-ficha .window-header {
+  background: linear-gradient(#5A3E22, #3E2A16);
+  color: #F5E2B5;
+  border-bottom: 2px solid var(--leh-ouro);
+  font-family: 'Alegreya', Georgia, serif;
+}
+.leh-ficha[data-leh="adv"] .window-header { background: linear-gradient(color-mix(in srgb, var(--leh-tipo) 85%, white), var(--leh-tipo)); }
+.leh-ficha .window-header .leh-fixar.ativo { color: #FFD66B; transform: rotate(-30deg); }
+.leh-ficha .window-content {
+  background: var(--leh-papel);
+  background-image: radial-gradient(ellipse at top, rgba(255, 255, 255, 0.55), transparent 70%), linear-gradient(var(--leh-papel), var(--leh-papel2));
+  color: var(--leh-tinta);
+  padding: 8px 10px 10px;
+  max-height: 78vh;
+  overflow-y: auto;
+}
+.leh-corpo { display: flex; flex-direction: column; gap: 7px; }
+.leh-ficha button { font-family: inherit; color: inherit; line-height: 1.1; }
+
+/* topo */
+.leh-topo { display: flex; gap: 9px; align-items: center; }
+.leh-retrato { flex: 0 0 58px; height: 58px; border-radius: 50%; border: 3px double var(--leh-ouro); background: #E9D2A6; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.leh-ficha[data-leh="adv"] .leh-retrato { border-color: var(--leh-tipo); }
+.leh-retrato img { width: 100%; height: 100%; object-fit: cover; border: 0; }
+.leh-nome { min-width: 0; flex: 1; }
+.leh-nome h2 { margin: 0; border: 0; font-size: 19px; font-weight: 700; line-height: 1.1; color: var(--leh-tinta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.leh-linha { font-size: 12px; color: var(--leh-tinta2); font-style: italic; }
+.leh-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+.leh-tag { font-size: 10.5px; padding: 0 6px; border-radius: 9px; background: color-mix(in srgb, var(--leh-tipo) 18%, transparent); border: 1px solid color-mix(in srgb, var(--leh-tipo) 45%, transparent); }
+
+.leh-rotulo { font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--leh-tinta2); white-space: nowrap; }
+.leh-apagado { font-size: 11.5px; color: #9C8466; font-style: italic; }
+.leh-mini {
+  flex: 0 0 auto; width: 22px; height: 22px; padding: 0; display: inline-grid; place-items: center;
+  border: 1px solid var(--leh-ouro2); border-radius: 50%; background: #F9E7BF; font-weight: 700; font-size: 13px; cursor: pointer;
+}
+.leh-mini:hover, .leh-btn:hover, .leh-stat.rolavel:hover, .leh-pericia[data-action]:hover, .leh-caca:hover { filter: brightness(1.08); box-shadow: 0 0 5px var(--leh-ouro); }
+.leh-btn { flex: 0 0 auto; padding: 2px 8px; height: 22px; border: 1px solid #1E3D25; border-radius: 5px; background: var(--leh-verde); color: #F5ECD0 !important; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+/* coragem */
+.leh-coragem { display: flex; align-items: center; gap: 5px; }
+.leh-coragem .leh-rotulo i { color: var(--leh-vermelho); }
+.leh-barra { position: relative; flex: 1; height: 18px; border: 1px solid var(--leh-ouro2); border-radius: 9px; background: #E7D3AC; overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,.25); }
+.leh-barra > div { height: 100%; background: linear-gradient(#E46A50, #B43A26); transition: width .25s; }
+.leh-coragem.baixa .leh-barra > div { background: linear-gradient(#8E3A2A, #5E1E14); }
+.leh-barra > span { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: 12px; color: #2A1A0C; text-shadow: 0 0 3px #FCEBC6, 0 0 2px #FCEBC6; }
+
+/* números */
+.leh-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); gap: 4px; }
+.leh-stat {
+  position: relative; display: flex; flex-direction: column; align-items: center; padding: 3px 2px 2px;
+  border: 1px solid var(--leh-ouro2); border-radius: 6px; background: rgba(255, 250, 235, .7); box-shadow: 0 0 0 2px rgba(232, 204, 138, .55) inset;
+}
+.leh-stat span { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--leh-tinta2); }
+.leh-stat strong { font-size: 17px; line-height: 1.05; }
+.leh-stat.rolavel { cursor: pointer; background: #FBEBC4; }
+.leh-stat.rolavel > i { position: absolute; bottom: 3px; right: 4px; font-size: 9px; color: var(--leh-ouro2); }
+
+/* condições */
+.leh-condicoes { display: flex; flex-wrap: wrap; gap: 3px; min-height: 18px; }
+.leh-cond { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px 1px 2px; height: 22px; border: 1px solid #7A2A1C; border-radius: 11px; background: #F3D2C4; font-size: 11.5px; cursor: default; }
+.leh-cond[data-action] { cursor: pointer; }
+.leh-cond img { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #3B2A17; }
+
+/* pontos de missão */
+.leh-pm { display: flex; align-items: center; gap: 6px; }
+.leh-pm .leh-rotulo i { color: var(--leh-ouro); }
+.leh-moedas { display: flex; flex-wrap: wrap; gap: 3px; }
+.leh-moeda { width: 22px; height: 22px; padding: 0; display: grid; place-items: center; border: 1.5px solid var(--leh-ouro2); border-radius: 50%; background: #EADAB8; color: #C9B489 !important; font-size: 11px; }
+.leh-moeda[data-action] { cursor: pointer; }
+.leh-moeda.cheia { background: radial-gradient(circle at 35% 30%, #FFE79A, #D9A531 70%); color: #7A5310 !important; }
+
+/* atributos e perícias */
+.leh-atributos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+.leh-atributo { border: 1px solid var(--leh-ouro2); border-radius: 6px; background: rgba(255, 250, 235, .6); overflow: hidden; }
+.leh-at-topo { display: flex; justify-content: space-between; align-items: baseline; padding: 1px 7px; background: linear-gradient(#6B4A26, #4F3519); color: #F5E2B5; }
+.leh-at-topo span { font-weight: 700; font-size: 12.5px; }
+.leh-at-topo strong { font-size: 14px; }
+.leh-pericia { display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 1px 7px; margin: 0; height: 20px; border: 0; border-top: 1px dotted rgba(138, 100, 36, .45); border-radius: 0; background: transparent; font-size: 12px; text-align: left; }
+.leh-pericia[data-action] { cursor: pointer; }
+.leh-pericia b { font-weight: 700; color: var(--leh-tinta2); }
+.leh-pericia.alto b { color: var(--leh-verde); }
+.leh-pericia.baixo b { color: var(--leh-vermelho); }
+.leh-caca { display: flex; justify-content: center; gap: 6px; align-items: center; height: 24px; border: 1px solid var(--leh-ouro2); border-radius: 6px; background: #FBEBC4; font-size: 12px; cursor: pointer; }
+.leh-caca i { color: #2E7A8A; }
+
+/* negociar / campos */
+.leh-negociar { font-size: 12.5px; padding: 2px 7px; border-left: 3px solid var(--leh-tipo); background: rgba(255, 250, 235, .6); border-radius: 0 5px 5px 0; }
+.leh-negociar span { font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: .04em; color: var(--leh-tinta2); margin-right: 4px; }
+
+/* seções e listas */
+.leh-secao h3 {
+  margin: 2px 0 3px; padding: 1px 0 2px; border: 0; border-bottom: 2px solid var(--leh-ouro); font-size: 14px; font-weight: 700; color: var(--leh-tinta); cursor: pointer; user-select: none;
+}
+.leh-ficha[data-leh="adv"] .leh-secao h3 { border-bottom-color: var(--leh-tipo); }
+.leh-secao h3 small { font-weight: 400; color: var(--leh-tinta2); font-size: 11px; }
+.leh-secao h3 i { width: 12px; transition: transform .15s; }
+.leh-secao.fechada h3 i { transform: rotate(-90deg); }
+.leh-secao.fechada > :not(h3) { display: none; }
+.leh-secao.perigo { padding: 0 6px 4px; border-radius: 6px; background: rgba(166, 58, 42, .08); border: 1px dashed rgba(166, 58, 42, .5); }
+.leh-secao.perigo h3 { border-bottom-color: var(--leh-vermelho); color: var(--leh-vermelho); }
+.leh-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.leh-item { border: 1px solid rgba(138, 100, 36, .55); border-radius: 6px; background: rgba(255, 250, 235, .7); }
+.leh-item.inativa { opacity: .5; }
+.leh-item-topo { display: flex; align-items: center; gap: 6px; padding: 2px 5px; cursor: pointer; min-height: 28px; }
+.leh-item-topo img { flex: 0 0 24px; width: 24px; height: 24px; border: 1px solid var(--leh-ouro2); border-radius: 4px; background: #E9D2A6; object-fit: cover; }
+.leh-item-icone { flex: 0 0 22px; text-align: center; color: var(--leh-tipo); }
+.leh-item-nome { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.leh-item-nome span { font-weight: 700; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.leh-item-nome small { font-size: 10.5px; color: var(--leh-tinta2); font-style: italic; }
+.leh-item-texto { display: none; padding: 0 8px 4px; font-size: 12px; line-height: 1.35; border-top: 1px dotted rgba(138, 100, 36, .45); }
+.leh-item.aberta .leh-item-texto { display: block; }
+.leh-item-texto p, .leh-texto p { margin: 4px 0; }
+.leh-item-texto ul, .leh-texto ul { margin: 3px 0; padding-left: 18px; }
+.leh-texto { font-size: 12px; line-height: 1.35; }
+.leh-dado, .leh-cond-link { padding: 0 3px; border-radius: 4px; background: rgba(184, 137, 46, .2); font-weight: 700; cursor: pointer; white-space: nowrap; color: var(--leh-tinta) !important; }
+.leh-dado i { margin-right: 2px; font-size: 10px; }
+.leh-cond-link { background: rgba(166, 58, 42, .15); color: var(--leh-vermelho) !important; }
+
+/* botão no HUD do token */
+#token-hud .control-icon.leh-botao i { color: #F5D48A; }
+
+/* cartão de habilidade no chat */
+.leh-chat header { display: flex; gap: 6px; align-items: center; border-bottom: 2px solid #B8892E; margin-bottom: 4px; }
+.leh-chat header img { width: 34px; height: 34px; border: 0; border-radius: 50%; object-fit: cover; }
+.leh-chat h3 { margin: 0; border: 0; }

@@ -1,0 +1,28 @@
+{{!-- Coragem, números de combate e condições (partes comuns). --}}
+{{#if mostrarCoragem}}
+<div class="leh-coragem {{#if coragem.baixa}}baixa{{/if}}">
+  <span class="leh-rotulo"><i class="fa-solid fa-heart"></i> Coragem</span>
+  {{#if dono}}<button type="button" class="leh-mini" data-action="coragem" data-delta="-1" data-tooltip="Perder 1 Coragem (Shift: 5)" aria-label="Perder Coragem">−</button>{{/if}}
+  <div class="leh-barra" role="meter" aria-valuenow="{{coragem.valor}}" aria-valuemin="0" aria-valuemax="{{coragem.max}}"><div style="width: {{coragem.pct}}"></div><span>{{coragem.valor}} / {{coragem.max}}</span></div>
+  {{#if dono}}<button type="button" class="leh-mini" data-action="coragem" data-delta="1" data-tooltip="Recuperar 1 Coragem (Shift: 5)" aria-label="Recuperar Coragem">+</button>{{/if}}
+  {{#if (and dono rolarCoragem)}}<button type="button" class="leh-mini" data-action="rolarCoragem" data-tooltip="Rolar Coragem do adversário" aria-label="Rolar Coragem"><i class="fa-solid fa-dice"></i></button>{{/if}}
+</div>
+{{/if}}
+{{#if stats.length}}
+<div class="leh-stats">
+  {{#each stats}}
+    {{#if (and acao @root.dono)}}
+      <button type="button" class="leh-stat rolavel" data-action="{{acao}}" {{#if pericia}}data-pericia="{{pericia}}"{{/if}} data-tooltip="{{dica}}<br><em>Shift: sem janela</em>"><span>{{nome}}</span><strong>{{valor}}</strong><i class="fa-solid fa-dice-d20"></i></button>
+    {{else}}
+      <div class="leh-stat"><span>{{nome}}</span><strong>{{valor}}</strong></div>
+    {{/if}}
+  {{/each}}
+</div>
+{{/if}}
+{{#if condicoes.length}}
+<div class="leh-condicoes">
+  {{#each condicoes}}
+    <button type="button" class="leh-cond" {{#if @root.dono}}data-action="condicao"{{/if}} data-status="{{id}}" data-tooltip="{{dica}}{{#if @root.dono}}<br><em>Clique para remover</em>{{/if}}" aria-label="{{nome}}">{{#if img}}<img src="{{img}}" alt="">{{/if}}<span>{{nome}}</span></button>
+  {{/each}}
+</div>
+{{/if}}
