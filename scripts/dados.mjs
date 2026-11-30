@@ -21,7 +21,7 @@ export const CONDICOES = {
   bleeding: 'Sangrando', deafened: 'Surdo', overburdened: 'Sobrecarregado', ongoingDread: 'Pavor Contínuo',
 }
 export const TIPOS = {
-  creature: { nome: 'Criatura', cor: '#2F5D4A' }, critter: { nome: 'Bicho', cor: '#9A5A1E' }, creeper: { nome: 'Rastejante', cor: '#5B3F7A' },
+  creature: { nome: 'Criatura', cor: '#2F5D4A' }, critter: { nome: 'Bicho', cor: '#B0301C' }, creeper: { nome: 'Rastejante', cor: '#5B3F7A' },
   hero: { nome: 'Herói', cor: '#2E5A8A' }, fiend: { nome: 'Demônio', cor: '#8E2A1E' },
 }
 export const CLASSES = { goon: 'Capanga', bruiser: 'Bruto', champion: 'Campeão' }
