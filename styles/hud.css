@@ -143,3 +143,35 @@
 .leh-chat header { display: flex; gap: 6px; align-items: center; border-bottom: 2px solid #B8892E; margin-bottom: 4px; }
 .leh-chat header img { width: 34px; height: 34px; border: 0; border-radius: 50%; object-fit: cover; }
 .leh-chat h3 { margin: 0; border: 0; }
+
+/* abas (só personagens): botões flutuantes presos à borda da janela */
+.leh-ficha[data-leh="pc"] { overflow: visible; }
+.leh-aba { display: none; flex-direction: column; gap: 7px; }
+.leh-aba.ativa { display: flex; }
+.leh-abas { position: absolute; top: 44px; left: calc(100% + 6px); display: flex; flex-direction: column; gap: 6px; z-index: 1; }
+.leh-ficha[data-lado="esq"] .leh-abas { left: auto; right: calc(100% + 6px); }
+.leh-ficha.minimized .leh-abas { display: none; }
+.leh-aba-btn {
+  width: 36px; height: 36px; padding: 0; margin: 0; display: grid; place-items: center; cursor: pointer;
+  border: 2px solid var(--leh-ouro2); border-radius: 50%; font-size: 15px; line-height: 1;
+  background: radial-gradient(circle at 35% 30%, #7A5532, #3E2A16 75%); color: #E9CF95;
+  box-shadow: 0 0 0 1px #E8CC8A inset, 0 3px 8px rgba(0, 0, 0, .5); transition: transform .12s, box-shadow .12s;
+}
+.leh-aba-btn:hover { transform: scale(1.08); box-shadow: 0 0 0 1px #E8CC8A inset, 0 0 8px var(--leh-ouro); }
+.leh-aba-btn.ativa { background: radial-gradient(circle at 35% 30%, #FFE79A, #D9A531 70%); color: #5A3A0C; border-color: #8A6424; transform: scale(1.12); }
+.leh-vazio { list-style: none; margin: 2px 4px; }
+
+/* inventário */
+.leh-espacos { display: flex; align-items: center; gap: 6px; }
+.leh-espacos .leh-rotulo i { color: var(--leh-ouro2); }
+.leh-espacos .leh-barra > div { background: linear-gradient(#C9A14E, #8A6424); }
+.leh-espacos.quase .leh-barra > div { background: linear-gradient(#E3A73A, #B26A14); }
+.leh-espacos.cheio .leh-barra { border-color: var(--leh-vermelho); }
+.leh-espacos.cheio .leh-barra > div { background: linear-gradient(#E46A50, #B43A26); }
+.leh-espacos.cheio .leh-rotulo { color: var(--leh-vermelho); }
+.leh-qtd { display: flex; align-items: center; gap: 3px; }
+.leh-qtd b { min-width: 18px; text-align: center; font-size: 13px; }
+.leh-qtd .leh-mini { width: 18px; height: 18px; font-size: 12px; }
+.leh-materiais { float: right; font-weight: 400; font-size: 11.5px; color: var(--leh-tinta2); }
+.leh-materiais i { color: var(--leh-tinta2); width: auto; }
+.leh-secao h3 .leh-materiais i { transform: none !important; }

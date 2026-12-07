@@ -4,7 +4,10 @@ Módulo do Foundry VTT (v14) para o sistema **Land of Eem (Unofficial)** (`land-
 
 Clique com o **botão direito** num token: junto com o HUD do token aparece, ao lado, uma ficha resumida.
 
-- **Personagens:** Coragem (− / +), Ataque, Defesa, Bloqueio e Pavor, Pontos de Missão, as 16 perícias por atributo (clique para rolar com a janela do sistema; Shift pula a janela), Caça ao Tesouro, condições ativas, Habilidades, Benefícios, Peculiaridades e equipamento vestido (clique para ler; botão de chat; botão **Usar** se o módulo do Patreon estiver ativo).
+- **Personagens:** três abas, trocadas pelos botões redondos flutuantes ao lado da janela:
+  - **Personagem:** Coragem (− / +), Ataque, Defesa, Bloqueio e Pavor, condições ativas, Pontos de Missão e as 16 perícias por atributo (clique para rolar com a janela do sistema; Shift pula a janela).
+  - **Habilidades:** Habilidades, Benefícios e Peculiaridades (clique para ler; botão de chat; botão **Usar** se o módulo do Patreon estiver ativo).
+  - **Inventário:** barra de espaços usados / total (fica vermelha se sobrecarregado), Caça ao Tesouro, itens Equipados e na Mochila (botão para equipar ou guardar), Componentes com + / − e materiais de criação.
 - **Adversários:** tipo (Criatura, Bicho, Rastejante, Herói, Demônio) com a cor do tipo, classe e nível, palavras-chave, Coragem (com rolagem de Coragem), Ataque, Defesa, Bloqueio, Pavor, Brio e Ações, Negociar/Domar, habilidades lidas da descrição do Bestiário (dados e condições clicáveis), Vulnerabilidades e Combate.
 - **PNJs e montarias:** versão curta.
 
