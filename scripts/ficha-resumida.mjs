@@ -23,6 +23,13 @@ const comDialogo = (s, ev) => (s.dialog?.showDialog ? s.dialog.showDialog(ev) : 
 
 /** Uma janela por token (ou por ator, se não houver token). */
 const abertas = new Map()
+/** Última aba vista de cada personagem (para reabrir onde parou). */
+const ultimaAba = new Map()
+export const ABAS = [
+  { id: 'personagem', nome: 'Personagem', icone: 'fa-user' },
+  { id: 'habilidades', nome: 'Habilidades', icone: 'fa-hand-sparkles' },
+  { id: 'inventario', nome: 'Inventário', icone: 'fa-backpack' },
+]
 const chaveDe = (token, actor) => token?.document?.id ?? token?.id ?? actor?.id
 
 export class FichaResumida extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -49,6 +56,9 @@ export class FichaResumida extends HandlebarsApplicationMixin(ApplicationV2) {
       itemUsar: FichaResumida.#itemUsar,
       habChat: FichaResumida.#habChat,
       secao: FichaResumida.#secao,
+      aba: FichaResumida.#aba,
+      itemVestir: FichaResumida.#itemVestir,
+      componenteQtd: FichaResumida.#componenteQtd,
     },
   }
 
@@ -101,6 +111,7 @@ export class FichaResumida extends HandlebarsApplicationMixin(ApplicationV2) {
     this.fixada = false
     this.aberto = new Set()
     this.secoes = new Map()
+    this.aba = ultimaAba.get(this.actor?.uuid) ?? 'personagem'
   }
 
   get title() { return { player: 'Personagem', adversary: 'Adversário', npc: 'PNJ', mount: 'Montaria' }[this.actor?.type] ?? 'Ficha resumida' }
@@ -115,7 +126,8 @@ export class FichaResumida extends HandlebarsApplicationMixin(ApplicationV2) {
       const c = canvas.clientCoordinatesFromCanvas(t.center)
       const meia = (t.w * esc) / 2
       let left = c.x + meia + 70
-      if (left + larg > window.innerWidth - 310) left = c.x - meia - 70 - larg
+      this.lado = 'dir'
+      if (left + larg + 50 > window.innerWidth - 310) { left = c.x - meia - 70 - larg; this.lado = 'esq' }
       const top = Math.max(10, Math.min(c.y - (t.h * esc) / 2 - 40, window.innerHeight - 520))
       return { left: Math.max(10, left), top }
     } catch { return { left: 120, top: 100 } }
@@ -129,7 +141,7 @@ export class FichaResumida extends HandlebarsApplicationMixin(ApplicationV2) {
     const usarPatreon = patreon?.active && typeof patreon.api?.usarItem === 'function'
     const items = []
     for (const i of a.items) {
-      if (!['ability', 'perk', 'quirk', 'gear'].includes(i.type)) continue
+      if (!['ability', 'perk', 'quirk', 'gear', 'component'].includes(i.type)) continue
       items.push({ id: i.id, name: i.name, type: i.type, img: i.img, sort: i.sort, system: { ...i.system, enrichedDescription: await enrich(i.system.description) } })
     }
     const descricao = ['adversary', 'npc', 'mount'].includes(a.type) ? await enrich(s.description) : ''
@@ -152,6 +164,12 @@ export class FichaResumida extends HandlebarsApplicationMixin(ApplicationV2) {
     marcar(ctx.habilidades)
     ctx.habFechada = fechada('habs', false)
     for (const g of ctx.grupos ?? []) { marcar(g.itens); g.fechada = fechada(g.id, false) }
+    if (ctx.inventario) {
+      for (const g of ctx.inventario.grupos) { marcar(g.itens); g.fechada = fechada(g.id, false) }
+      marcar(ctx.inventario.componentes)
+      ctx.inventario.compFechada = fechada('component', false)
+    }
+    ctx.aba = this.aba
     // Vulnerabilidades ficam abertas; Combate (tática) começa fechado.
     ctx.secoes?.forEach((x, n) => { x.id = `s${n}`; x.fechada = fechada(x.id, !x.perigo) })
     this._ctx = ctx
@@ -176,6 +194,32 @@ export class FichaResumida extends HandlebarsApplicationMixin(ApplicationV2) {
       header.insertBefore(mk('leh-fixar', 'fa-thumbtack', 'fixar', 'Fixar: não fecha junto com o HUD do token'), fechar)
     }
     header?.querySelector('.leh-fixar')?.classList.toggle('ativo', this.fixada)
+    this.#botoesAbas(context.tipo === 'pc')
+  }
+
+  /** Botões flutuantes das abas, presos à borda da janela (do lado oposto ao token). */
+  #botoesAbas(mostrar) {
+    let nav = this.element.querySelector(':scope > .leh-abas')
+    if (!mostrar) { nav?.remove(); return }
+    if (!nav) {
+      nav = document.createElement('nav')
+      nav.className = 'leh-abas'
+      nav.setAttribute('aria-label', 'Abas da ficha')
+      for (const a of ABAS) {
+        const b = document.createElement('button')
+        b.type = 'button'; b.className = 'leh-aba-btn'; b.dataset.action = 'aba'; b.dataset.aba = a.id
+        b.dataset.tooltip = a.nome; b.setAttribute('aria-label', a.nome)
+        b.innerHTML = `<i class="fa-solid ${a.icone}" inert></i>`
+        nav.append(b)
+      }
+      this.element.append(nav)
+    }
+    this.element.dataset.lado = this.lado ?? 'dir'
+    for (const b of nav.children) {
+      b.dataset.tooltipDirection = this.lado === 'esq' ? 'LEFT' : 'RIGHT'
+      b.classList.toggle('ativa', b.dataset.aba === this.aba)
+      b.setAttribute('aria-pressed', String(b.dataset.aba === this.aba))
+    }
   }
 
   _onClose(options) {
@@ -267,6 +311,36 @@ export class FichaResumida extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!k) return
     if (this.aberto.has(k)) this.aberto.delete(k); else this.aberto.add(k)
     linha.classList.toggle('aberta', this.aberto.has(k))
+  }
+
+  /** Troca de aba sem redesenhar (mantém rolagem e itens abertos). */
+  static #aba(_event, target) {
+    this.aba = target.dataset.aba
+    ultimaAba.set(this.actor?.uuid, this.aba)
+    for (const el of this.element.querySelectorAll('.leh-aba')) el.classList.toggle('ativa', el.dataset.aba === this.aba)
+    this.#botoesAbas(true)
+    const wc = this.element.querySelector('.window-content')
+    if (wc) wc.scrollTop = 0
+    this.setPosition({ height: 'auto' })
+  }
+
+  /** Equipar (vestir) ou guardar na mochila. */
+  static async #itemVestir(_event, target) {
+    const item = this.actor.items.get(target.closest('[data-item-id]')?.dataset.itemId)
+    if (item) await item.update({ 'system.worn': !item.system.worn })
+  }
+
+  /** + / − na quantidade de um componente; chegar a 0 remove (como na ficha do sistema), com confirmação. */
+  static async #componenteQtd(_event, target) {
+    const item = this.actor.items.get(target.closest('[data-item-id]')?.dataset.itemId)
+    if (!item) return
+    const q = (parseInt(item.system.quantity) || 1) + parseInt(target.dataset.delta)
+    if (q > 0) return item.update({ 'system.quantity': q })
+    const ok = await foundry.applications.api.DialogV2.confirm({
+      window: { title: 'Remover componente' },
+      content: `<p>Gastar o último <strong>${esc(item.name)}</strong> e removê-lo do inventário?</p>`,
+    })
+    if (ok) await item.delete()
   }
 
   static #secao(_event, target) {

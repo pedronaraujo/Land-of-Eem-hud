@@ -77,8 +77,11 @@ export function contextoPC(a) {
     { id: 'ability', nome: 'Habilidades', itens: grupo('ability') },
     { id: 'perk', nome: 'Benefícios', itens: grupo('perk') },
     { id: 'quirk', nome: 'Peculiaridades', itens: grupo('quirk') },
-    { id: 'gear', nome: 'Equipado', itens: grupo('gear', (i) => i.system?.worn) },
   ].filter((g) => g.itens.length)
+  const equip = (filtro) => itens.filter((i) => i.type === 'gear' && filtro(i)).sort((x, y) => (x.sort ?? 0) - (y.sort ?? 0)).map(linhaEquipamento)
+  const componentes = itens.filter((i) => i.type === 'component').sort((x, y) => (x.sort ?? 0) - (y.sort ?? 0)).map(linhaComponente)
+  const invMax = Math.max(0, parseInt(s.inventory?.max) || 0)
+  const invUsado = Math.max(0, parseInt(s.inventory?.value) || 0)
   const qmax = Math.max(0, s.qp?.max ?? 0)
   const qval = s.qp?.value ?? 0
   return {
@@ -102,6 +105,50 @@ export function contextoPC(a) {
     cacaTesouro: s.treasureHunting ?? 0,
     condicoes: condicoesAtivas(a.statuses, a.efeitos),
     grupos,
+    inventario: {
+      usado: invUsado, max: invMax, pct: pct(invUsado, invMax),
+      sobrecarregado: invMax > 0 && invUsado > invMax,
+      quase: invMax > 0 && invUsado <= invMax && invUsado / invMax >= 0.8,
+      materiais: parseInt(s.crafting?.materials) || 0,
+      grupos: [
+        { id: 'worn', nome: 'Equipados', icone: 'fa-shirt', itens: equip((i) => !!i.system?.worn), vazio: 'Nada equipado' },
+        { id: 'carried', nome: 'Mochila', icone: 'fa-backpack', itens: equip((i) => !i.system?.worn), vazio: 'Mochila vazia' },
+      ],
+      componentes,
+    },
+  }
+}
+
+const espacos = (v) => {
+  const n = parseInt(v)
+  if (isNaN(n)) return ''
+  return n === 0 ? 'Sem espaço' : `${n} ${n === 1 ? 'espaço' : 'espaços'}`
+}
+
+/** Equipamento (gear): vestido ou na mochila, com os espaços que ocupa. */
+export function linhaEquipamento(item) {
+  const q = parseInt(item.system?.quantity)
+  return {
+    id: item.id, nome: item.name, img: item.img,
+    sub: [espacos(item.system?.slots), q > 1 ? `×${q}` : null].filter(Boolean).join(' · '),
+    texto: item.system?.enrichedDescription ?? item.system?.description ?? '',
+    vestido: !!item.system?.worn,
+  }
+}
+
+export const COMPONENTES = {
+  beast: { nome: 'Fera', icone: 'fa-paw' }, elemental: { nome: 'Elemental', icone: 'fa-mountain' },
+  fish: { nome: 'Peixe', icone: 'fa-fish' }, herb: { nome: 'Erva', icone: 'fa-seedling' },
+}
+
+/** Componente de criação: ícone do tipo e quantidade. */
+export function linhaComponente(item) {
+  const t = COMPONENTES[item.system?.type]
+  return {
+    id: item.id, nome: item.name, img: item.img,
+    icone: t?.icone ?? 'fa-flask', sub: t?.nome ?? '',
+    qtd: parseInt(item.system?.quantity) || 1,
+    texto: item.system?.enrichedDescription ?? item.system?.description ?? '',
   }
 }
 
