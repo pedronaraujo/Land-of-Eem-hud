@@ -21,8 +21,8 @@ export const CONDICOES = {
   bleeding: 'Sangrando', deafened: 'Surdo', overburdened: 'Sobrecarregado', ongoingDread: 'Pavor Contínuo',
 }
 export const TIPOS = {
-  creature: { nome: 'Criatura', cor: '#2F5D4A' }, critter: { nome: 'Bicho', cor: '#B0301C' }, creeper: { nome: 'Rastejante', cor: '#5B3F7A' },
-  hero: { nome: 'Herói', cor: '#2E5A8A' }, fiend: { nome: 'Demônio', cor: '#8E2A1E' },
+  creature: { nome: 'Criatura' }, critter: { nome: 'Bicho' }, creeper: { nome: 'Rastejante' },
+  hero: { nome: 'Herói' }, fiend: { nome: 'Demônio' },
 }
 export const CLASSES = { goon: 'Capanga', bruiser: 'Bruto', champion: 'Campeão' }
 const SIGLA = { Cp: 'goon', B: 'bruiser', Cm: 'champion' }
@@ -36,6 +36,11 @@ const chave = (s) => semAcento(s).toLowerCase().trim()
 export const textoPuro = (h) => String(h ?? '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const pavor = (s) => (s.dreadDie ? `${s.dreadDie}${s.dreadMod ? (s.dreadMod > 0 ? '+' : '−') + Math.abs(s.dreadMod) : ''}` : '')
+
+const ataque = (s) => ({ id: 'ataque', nome: 'Ataque', valor: sinal(s.attack), acao: 'rolarAtaque', icone: 'fa-dice-d12', dica: 'Rolar Ataque (1d12 + Ataque + Defesa do alvo)' })
+const dadoPavor = (s) => ({ id: 'pavor', nome: 'Pavor', valor: pavor(s) || '0', acao: s.dreadDie ? 'rolarPavor' : null, icone: 'fa-dice', dica: 'Rolar o Dado de Pavor' })
+const defesa = (s) => ({ id: 'defesa', nome: 'Defesa', valor: sinal(s.defense), escudo: 'prata' })
+const bloqueio = (s) => ({ id: 'bloqueio', nome: 'Bloqueio', valor: String(s.block ?? 0), escudo: 'bronze' })
 
 /** Coragem: valor, máximo e largura da barra. */
 function coragem(s) {
@@ -53,31 +58,37 @@ export function condicoesAtivas(statuses, efeitos = []) {
 }
 
 /** Item (Habilidade, Benefício, Peculiaridade, Equipamento) em forma de linha compacta. */
-export function linhaItem(item, { usar = false } = {}) {
+export function linhaItem(item, { uso = null } = {}) {
   const nivel = item.system?.level
   return {
-    id: item.id, nome: item.name, img: item.img,
-    sub: [item.system?.source, item.type === 'ability' && nivel ? `Nv ${nivel}` : null].filter(Boolean).join(' · '),
+    id: item.id, nome: item.name, img: item.img, tipo: item.type,
+    sub: uso?.dica || [item.system?.source, item.type === 'ability' && nivel ? `Nível ${nivel}` : null].filter(Boolean).join(', '),
     texto: item.system?.enrichedDescription ?? item.system?.description ?? '',
-    usar,
+    usar: !!uso?.usar, usada: !!uso?.usada,
   }
 }
 
 // --------------------------------------------------------------------------------------------- PC
 /**
  * Personagem (tipo player).
- * @param {object} a  { name, img, system, items: [{id,name,type,img,system}], statuses, efeitos, podeUsar(item) }
+ * @param {object} a  { name, img, system, items: [{id,name,type,img,system}], statuses, efeitos, uso(item) } (uso: { usar, usada, dica }, ou null sem o módulo do Patreon)
  */
 export function contextoPC(a) {
   const s = a.system ?? {}
   const itens = a.items ?? []
-  const grupo = (tipo, filtro = () => true) => itens.filter((i) => i.type === tipo && filtro(i))
-    .sort((x, y) => (x.sort ?? 0) - (y.sort ?? 0)).map((i) => linhaItem(i, { usar: !!a.podeUsar?.(i) }))
-  const grupos = [
-    { id: 'ability', nome: 'Habilidades', itens: grupo('ability') },
-    { id: 'perk', nome: 'Benefícios', itens: grupo('perk') },
-    { id: 'quirk', nome: 'Peculiaridades', itens: grupo('quirk') },
-  ].filter((g) => g.itens.length)
+  const ordem = { ability: 0, perk: 1, quirk: 2 }
+  const cartas = itens.filter((i) => i.type in ordem).sort((x, y) => ordem[x.type] - ordem[y.type] || (x.sort ?? 0) - (y.sort ?? 0))
+    .map((i) => linhaItem(i, { uso: a.uso?.(i) }))
+  // Com a automação do Patreon, o que dá para usar vem primeiro; sem ela, separa pelo tipo.
+  const grupos = (a.uso ? [
+    { id: 'prontas', nome: 'Prontas para usar', itens: cartas.filter((c) => c.usar && !c.usada) },
+    { id: 'usadas', nome: 'Já usadas', itens: cartas.filter((c) => c.usada) },
+    { id: 'sempre', nome: 'Sempre valendo', itens: cartas.filter((c) => !c.usar) },
+  ] : [
+    { id: 'ability', nome: 'Habilidades', itens: cartas.filter((c) => c.tipo === 'ability') },
+    { id: 'perk', nome: 'Benefícios', itens: cartas.filter((c) => c.tipo === 'perk') },
+    { id: 'quirk', nome: 'Peculiaridades', itens: cartas.filter((c) => c.tipo === 'quirk') },
+  ]).filter((g) => g.itens.length)
   const equip = (filtro) => itens.filter((i) => i.type === 'gear' && filtro(i)).sort((x, y) => (x.sort ?? 0) - (y.sort ?? 0)).map(linhaEquipamento)
   const componentes = itens.filter((i) => i.type === 'component').sort((x, y) => (x.sort ?? 0) - (y.sort ?? 0)).map(linhaComponente)
   const invMax = Math.max(0, parseInt(s.inventory?.max) || 0)
@@ -87,32 +98,24 @@ export function contextoPC(a) {
   return {
     tipo: 'pc',
     nome: a.name, img: a.img,
-    linha: [s.class, s.folk, s.homeland].filter(Boolean).join(' · '),
-    nivel: s.level ?? 1,
+    linha: [s.class, s.folk, `Nível ${s.level ?? 1}`].filter(Boolean).join(', '),
     coragem: coragem(s),
-    stats: [
-      { id: 'ataque', nome: 'Ataque', valor: sinal(s.attack), acao: 'rolarAtaque', dica: 'Rolar Ataque (1d12 + Ataque + Defesa do alvo)' },
-      { id: 'defesa', nome: 'Defesa', valor: sinal(s.defense) },
-      { id: 'bloqueio', nome: 'Bloqueio', valor: String(s.block ?? 0) },
-      { id: 'pavor', nome: 'Pavor', valor: pavor(s) || '—', acao: s.dreadDie ? 'rolarPavor' : null, dica: 'Rolar o Dado de Pavor' },
-    ],
+    stats: [ataque(s), dadoPavor(s), defesa(s), bloqueio(s)],
     pm: Array.from({ length: Math.max(qmax, qval) }, (_, i) => ({ n: i + 1, cheio: i < qval })),
-    pmTexto: `${qval}/${qmax}`,
     atributos: Object.entries(ATRIBUTOS).map(([id, at]) => ({
       id, nome: at.nome, valor: sinal(s.attributes?.[id]),
       pericias: at.pericias.map((p) => ({ id: p, nome: PERICIAS[p], valor: sinal(s.skills?.[p]), alto: (s.skills?.[p] ?? 0) > 0, baixo: (s.skills?.[p] ?? 0) < 0 })),
     })),
-    cacaTesouro: s.treasureHunting ?? 0,
+    cacaTesouro: sinal(s.treasureHunting),
     condicoes: condicoesAtivas(a.statuses, a.efeitos),
     grupos,
     inventario: {
       usado: invUsado, max: invMax, pct: pct(invUsado, invMax),
       sobrecarregado: invMax > 0 && invUsado > invMax,
-      quase: invMax > 0 && invUsado <= invMax && invUsado / invMax >= 0.8,
       materiais: parseInt(s.crafting?.materials) || 0,
       grupos: [
-        { id: 'worn', nome: 'Equipados', icone: 'fa-shirt', itens: equip((i) => !!i.system?.worn), vazio: 'Nada equipado' },
-        { id: 'carried', nome: 'Mochila', icone: 'fa-backpack', itens: equip((i) => !i.system?.worn), vazio: 'Mochila vazia' },
+        { id: 'worn', nome: 'Equipados', itens: equip((i) => !!i.system?.worn), vazio: 'Nada equipado.' },
+        { id: 'carried', nome: 'Mochila', itens: equip((i) => !i.system?.worn), vazio: 'Mochila vazia.' },
       ],
       componentes,
     },
@@ -130,15 +133,15 @@ export function linhaEquipamento(item) {
   const q = parseInt(item.system?.quantity)
   return {
     id: item.id, nome: item.name, img: item.img,
-    sub: [espacos(item.system?.slots), q > 1 ? `×${q}` : null].filter(Boolean).join(' · '),
+    sub: [espacos(item.system?.slots), q > 1 ? `×${q}` : null].filter(Boolean).join(', '),
     texto: item.system?.enrichedDescription ?? item.system?.description ?? '',
     vestido: !!item.system?.worn,
   }
 }
 
 export const COMPONENTES = {
-  beast: { nome: 'Fera', icone: 'fa-paw' }, elemental: { nome: 'Elemental', icone: 'fa-mountain' },
-  fish: { nome: 'Peixe', icone: 'fa-fish' }, herb: { nome: 'Erva', icone: 'fa-seedling' },
+  beast: { nome: 'Fera', icone: 'pata' }, elemental: { nome: 'Elemental', icone: 'pedra' },
+  fish: { nome: 'Peixe', icone: 'peixe' }, herb: { nome: 'Erva', icone: 'erva' },
 }
 
 /** Componente de criação: ícone do tipo e quantidade. */
@@ -146,7 +149,7 @@ export function linhaComponente(item) {
   const t = COMPONENTES[item.system?.type]
   return {
     id: item.id, nome: item.name, img: item.img,
-    icone: t?.icone ?? 'fa-flask', sub: t?.nome ?? '',
+    icone: t?.icone ?? 'pocao', sub: t?.nome ?? '',
     qtd: parseInt(item.system?.quantity) || 1,
     texto: item.system?.enrichedDescription ?? item.system?.description ?? '',
   }
@@ -168,7 +171,7 @@ export function realcar(html) {
     return p
       .replace(/\b(\d*d(?:4|6|8|10|12|20|100))(\s*[+−-]\s*\d+)?\b/g, (m, d, mod) => {
         const f = (d.startsWith('d') ? `1${d}` : d) + (mod ? mod.replace(/\s/g, '').replace('−', '-') : '')
-        return `<a class="leh-dado" data-action="rolarFormula" data-formula="${f}" data-tooltip="Rolar ${f}"><i class="fas fa-dice-d6"></i>${m}</a>`
+        return `<a class="leh-dado" data-action="rolarFormula" data-formula="${f}" data-tooltip="Rolar ${f}">${m}</a>`
       })
       .replace(/(?<!\p{L})(PAVOR CONT[IÍ]NUO|\p{Lu}{4,})(?!\p{L})/gu, (m) => {
         const id = cond(m)
@@ -179,10 +182,10 @@ export function realcar(html) {
 
 const FREQ = [
   [/uma vez a cada (\d+) rodadas/i, (m) => `A cada ${m[1]} rodadas`], [/a cada (\d+) rodadas/i, (m) => `A cada ${m[1]} rodadas`],
-  [/uma vez (?:a cada|por) rodada/i, () => '1× por rodada'], [/uma vez por combate/i, () => '1× por Combate'],
-  [/uma vez por conflito/i, () => '1× por Conflito'], [/uma vez por (?:cena|encontro)/i, () => '1× por cena'],
-  [/uma vez por (?:dia|sess[aã]o)/i, () => '1× por dia'], [/quando (?:é |for )?derrotad/i, () => 'Ao ser derrotado'],
-  [/once per round/i, () => '1× por rodada'], [/once per (?:combat|conflict)/i, () => '1× por Conflito'],
+  [/uma vez (?:a cada|por) rodada/i, () => '1 vez por rodada'], [/uma vez por combate/i, () => '1 vez por Combate'],
+  [/uma vez por conflito/i, () => '1 vez por Conflito'], [/uma vez por (?:cena|encontro)/i, () => '1 vez por cena'],
+  [/uma vez por (?:dia|sess[aã]o)/i, () => '1 vez por dia'], [/quando (?:é |for )?derrotad/i, () => 'Ao ser derrotado'],
+  [/once per round/i, () => '1 vez por rodada'], [/once per (?:combat|conflict)/i, () => '1 vez por Conflito'],
 ]
 const frequencia = (txt) => { for (const [rx, f] of FREQ) { const m = txt.match(rx); if (m) return f(m) } return '' }
 
@@ -241,6 +244,7 @@ export function lerDescricao(html, classe) {
         html: h.partes.join(''),
         texto: realcar(h.partes.join('')),
         freq: frequencia(txt),
+        ataque: /\b(ataque|ataques|atacar|ataca|acerto)\b/i.test(txt),
         so: h.so ? `Só ${h.so.map((c) => CLASSES[c]).filter(Boolean).join(', ')}` : '',
         inativa: !!(h.so && classe && !h.so.includes(classe)),
       }
@@ -257,24 +261,21 @@ export function contextoAdversario(a) {
   const s = a.system ?? {}
   const tipo = s.type || 'creature'
   const lido = lerDescricao(a.descricao ?? s.description, s.class)
-  const stats = [
-    { id: 'ataque', nome: 'Ataque', valor: sinal(s.attack), acao: 'rolarAtaque', dica: 'Rolar Ataque (1d12 + Ataque + Defesa do alvo)' },
-  ]
-  if (tipo !== 'creeper') stats.push({ id: 'defesa', nome: 'Defesa', valor: sinal(s.defense) })
-  stats.push({ id: 'bloqueio', nome: 'Bloqueio', valor: String(s.block ?? 0) })
-  stats.push({ id: 'pavor', nome: 'Pavor', valor: pavor(s) || '—', acao: s.dreadDie ? 'rolarPavor' : null, dica: 'Rolar o Dado de Pavor' })
-  if (COM_CORAGEM.includes(tipo)) stats.push({ id: 'brio', nome: 'Brio', valor: sinal(s.skills?.mettle), acao: 'rolarPericia', pericia: 'mettle', dica: 'Rolar Brio' })
+  const stats = [ataque(s), dadoPavor(s)]
+  if (COM_CORAGEM.includes(tipo)) stats.push({ id: 'brio', nome: 'Brio', valor: sinal(s.skills?.mettle), acao: 'rolarPericia', icone: 'fa-dice-d12', pericia: 'mettle', dica: 'Rolar Brio' })
+  if (tipo !== 'creeper') stats.push(defesa(s))
+  stats.push(bloqueio(s))
   if (s.actions) stats.push({ id: 'acoes', nome: 'Ações', valor: String(s.actions) })
+  if (COM_NEGOCIAR.includes(tipo) && s.parley) stats.push({ id: 'negociar', nome: tipo === 'critter' ? 'Domar' : 'Negociar', valor: String(s.parley) })
   return {
     tipo: 'adv',
     nome: a.name, img: a.img,
-    tipoAdv: { id: tipo, nome: TIPOS[tipo]?.nome ?? tipo, cor: TIPOS[tipo]?.cor ?? '#6B4A26' },
-    linha: [TIPOS[tipo]?.nome ?? tipo, COM_NEGOCIAR.includes(tipo) || tipo === 'hero' ? CLASSES[s.class] : null, `Nível ${s.level ?? 1}`].filter(Boolean).join(' · '),
+    capa: tipo,
+    linha: [TIPOS[tipo]?.nome ?? tipo, COM_NEGOCIAR.includes(tipo) || tipo === 'hero' ? CLASSES[s.class] : null, `Nível ${s.level ?? 1}`].filter(Boolean).join(', '),
     temCoragem: COM_CORAGEM.includes(tipo),
     rolarCoragem: COM_CORAGEM.includes(tipo) && tipo !== 'hero' && !!s.class,
     coragem: coragem(s),
     stats,
-    negociar: COM_NEGOCIAR.includes(tipo) && s.parley ? { rotulo: tipo === 'critter' ? 'Domar' : 'Negociar', valor: s.parley } : null,
     palavras: s.keywords ?? [],
     condicoes: condicoesAtivas(a.statuses, a.efeitos),
     habilidades: lido.habilidades,
@@ -287,7 +288,7 @@ export function contextoNPC(a) {
   const s = a.system ?? {}
   return {
     tipo: 'npc', nome: a.name, img: a.img,
-    linha: [s.folk, s.job].filter(Boolean).join(' · '),
+    linha: [s.folk, s.job].filter(Boolean).join(', '),
     campos: [{ nome: 'Motivação', valor: s.motivation }, { nome: 'Detalhe', valor: s.detail }].filter((c) => c.valor),
     descricao: a.descricao ?? s.description ?? '',
     condicoes: condicoesAtivas(a.statuses, a.efeitos),
@@ -297,9 +298,9 @@ export function contextoNPC(a) {
 export function contextoMontaria(a) {
   const s = a.system ?? {}
   const stats = []
-  if (s.hasAttack) stats.push({ id: 'ataque', nome: 'Ataque', valor: sinal(s.attack), acao: 'rolarAtaque', dica: 'Rolar Ataque' })
-  stats.push({ id: 'bloqueio', nome: 'Bloqueio', valor: String(s.block ?? 0) })
-  if (s.dreadDie) stats.push({ id: 'pavor', nome: 'Pavor', valor: pavor(s), acao: 'rolarPavor', dica: 'Rolar o Dado de Pavor' })
+  if (s.hasAttack) stats.push(ataque(s))
+  if (s.dreadDie) stats.push(dadoPavor(s))
+  stats.push(bloqueio(s))
   return {
     tipo: 'montaria', nome: a.name, img: a.img, linha: 'Montaria',
     temCoragem: !!s.hasCourage, coragem: coragem(s), stats,
