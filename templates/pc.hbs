@@ -1,19 +1,13 @@
-{{!-- Personagem: três abas (Personagem, Habilidades, Inventário); as fitas ficam fora da janela. --}}
+{{!-- Personagem: três abas (Personagem, Habilidades, Inventário); os lugares da trilha ficam fora da janela. --}}
 <div class="leh-aba {{#if (eq aba "personagem")}}ativa{{/if}}" data-aba="personagem">
 {{> "modules/land-of-eem-hud/templates/comum.hbs" mostrarCoragem=true}}
-<div class="leh-atributos">
-  {{#each atributos}}
-    <div class="leh-atributo">
-      <div class="leh-at-topo eem-tit"><span>{{nome}}</span><span>{{valor}}</span></div>
-      <div class="leh-pericias {{#if @root.dono}}clicavel{{/if}}">
-      {{#each pericias}}
-        {{#if @root.dono}}
-          <button type="button" class="leh-pericia {{#if alto}}alto{{/if}} {{#if baixo}}baixo{{/if}}" data-action="rolarPericia" data-pericia="{{id}}" data-tooltip="Teste de {{nome}}: 1d12 {{valor}}<br><em>Shift: sem janela</em>"><span>{{nome}}</span><b>{{valor}}</b></button>
-        {{else}}
-          <div class="leh-pericia {{#if alto}}alto{{/if}} {{#if baixo}}baixo{{/if}}"><span>{{nome}}</span><b>{{valor}}</b></div>
-        {{/if}}
+<div class="leh-postes">
+  {{#each postes}}
+    <div class="leh-poste {{lado}}">
+      {{#each atributos}}
+        <div class="eem-placa t"><span>{{nome}}</span><b>{{valor}}</b></div>
+        {{#each pericias}}<button type="button" class="eem-placa" {{#if @root.dono}}data-action="rolarPericia"{{/if}} data-pericia="{{id}}" data-tooltip="Teste de {{nome}}: 1d12 {{valor}}<br><em>Shift: sem janela</em>"><span>{{nome}}</span><b class="{{#if alto}}mais{{/if}} {{#if baixo}}menos{{/if}}">{{valor}}</b></button>{{/each}}
       {{/each}}
-      </div>
     </div>
   {{/each}}
 </div>
@@ -22,7 +16,7 @@
 <div class="leh-aba {{#if (eq aba "habilidades")}}ativa{{/if}}" data-aba="habilidades">
 {{#each grupos}}
   <section class="leh-secao {{#if fechada}}fechada{{/if}}" data-secao="{{id}}">
-    <h3 data-action="secao">{{nome}} <i class="fa-solid fa-chevron-down"></i></h3>
+    <h2 data-action="secao">{{nome}} <i class="fa-solid fa-chevron-down"></i></h2>
     <ul class="leh-lista">
       {{#each itens}}
         <li class="leh-item {{#if aberto}}aberta{{/if}}" data-item-id="{{id}}" data-linha="{{id}}">
@@ -30,8 +24,8 @@
             <img src="{{img}}" alt="">
             <div class="leh-item-nome"><b>{{nome}}</b>{{#if sub}}<small>{{sub}}</small>{{/if}}</div>
             {{#if @root.dono}}
-              <button type="button" class="eem-bt mini ic" data-action="itemChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fa-solid fa-comment"></i></button>
-              {{#if usar}}<button type="button" class="eem-bt mini v" data-action="itemUsar" {{#if usada}}disabled{{/if}}>Usar</button>{{/if}}
+              <button type="button" class="eem-bt q p" data-action="itemChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fa-solid fa-comment"></i></button>
+              {{#if usar}}<button type="button" class="eem-bt v p" data-action="itemUsar" {{#if usada}}disabled{{/if}}>Usar</button>{{/if}}
             {{/if}}
           </div>
           <div class="leh-item-texto">{{{texto}}}</div>
@@ -45,16 +39,16 @@
 
 <div class="leh-aba {{#if (eq aba "inventario")}}ativa{{/if}}" data-aba="inventario">
 {{#with inventario}}
-<div class="leh-espacos {{#if sobrecarregado}}cheio{{/if}}" data-tooltip="{{#if sobrecarregado}}Sobrecarregado{{else}}Espaços usados do Inventário{{/if}}">
-  <div class="eem-barra gema eem-esp" role="meter" aria-label="Espaços do Inventário" aria-valuenow="{{usado}}" aria-valuemin="0" aria-valuemax="{{max}}"><i style="width: {{pct}}"></i></div>
+<div class="leh-espacos" data-tooltip="{{#if sobrecarregado}}Sobrecarregado{{else}}Espaços usados do Inventário{{/if}}">
+  <div class="eem-barra eem-esp {{#if sobrecarregado}}cheia{{/if}}" role="meter" aria-label="Espaços do Inventário" aria-valuenow="{{usado}}" aria-valuemin="0" aria-valuemax="{{max}}"><i style="width: {{pct}}"></i></div>
   <b>{{usado}} de {{max}}</b>
 </div>
 {{/with}}
-{{#if dono}}<button type="button" class="eem-bt g largo" data-action="rolarCacaTesouro"><i class="fa-solid fa-gem"></i> Caça ao Tesouro {{cacaTesouro}}</button>
+{{#if dono}}<button type="button" class="eem-bt o largo" data-action="rolarCacaTesouro"><i class="fa-solid fa-gem"></i> Caça ao Tesouro {{cacaTesouro}}</button>
 {{else}}<p class="leh-campo"><b>Caça ao Tesouro</b> {{cacaTesouro}}</p>{{/if}}
 {{#each inventario.grupos}}
   <section class="leh-secao {{#if fechada}}fechada{{/if}}" data-secao="{{id}}">
-    <h3 data-action="secao">{{nome}} <i class="fa-solid fa-chevron-down"></i></h3>
+    <h2 data-action="secao">{{nome}} <i class="fa-solid fa-chevron-down"></i></h2>
     <ul class="leh-lista">
       {{#each itens}}
         <li class="leh-item {{#if aberto}}aberta{{/if}}" data-item-id="{{id}}" data-linha="{{id}}">
@@ -62,8 +56,8 @@
             <img src="{{img}}" alt="">
             <div class="leh-item-nome"><b>{{nome}}</b>{{#if sub}}<small>{{sub}}</small>{{/if}}</div>
             {{#if @root.dono}}
-              <button type="button" class="eem-bt mini ic" data-action="itemChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fa-solid fa-comment"></i></button>
-              <button type="button" class="eem-bt mini" data-action="itemVestir">{{#if vestido}}Guardar{{else}}Equipar{{/if}}</button>
+              <button type="button" class="eem-bt q p" data-action="itemChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fa-solid fa-comment"></i></button>
+              <button type="button" class="eem-bt p" data-action="itemVestir">{{#if vestido}}Guardar{{else}}Equipar{{/if}}</button>
             {{/if}}
           </div>
           <div class="leh-item-texto">{{{texto}}}</div>
@@ -74,16 +68,16 @@
   </section>
 {{/each}}
 <section class="leh-secao {{#if inventario.compFechada}}fechada{{/if}}" data-secao="component">
-  <h3 data-action="secao">Componentes <i class="fa-solid fa-chevron-down"></i>{{#if inventario.materiais}}<span class="leh-materiais" data-tooltip="Materiais de criação"><i class="fa-solid fa-hammer"></i> {{inventario.materiais}}</span>{{/if}}</h3>
+  <h2 data-action="secao">Componentes <i class="fa-solid fa-chevron-down"></i>{{#if inventario.materiais}}<span class="leh-materiais" data-tooltip="Materiais de criação"><i class="fa-solid fa-hammer"></i> {{inventario.materiais}}</span>{{/if}}</h2>
   <ul class="leh-lista">
     {{#each inventario.componentes}}
       <li class="leh-item {{#if aberto}}aberta{{/if}}" data-item-id="{{id}}" data-linha="{{id}}">
         <div class="leh-item-topo" data-action="expandir">
-          <img src="modules/land-of-eem-hud/assets/icones/{{icone}}.svg" alt="">
+          <img src="modules/land-of-eem-hud/assets/desenhos/{{icone}}.svg" alt="">
           <div class="leh-item-nome"><b>{{nome}}</b>{{#if sub}}<small>{{sub}}</small>{{/if}}</div>
-          {{#if @root.dono}}<button type="button" class="eem-bt mini ic" data-action="componenteQtd" data-delta="-1" data-tooltip="Gastar 1" aria-label="Gastar 1"><i class="fa-solid fa-minus"></i></button>{{/if}}
-          <b class="eem-tit leh-qtd">{{qtd}}</b>
-          {{#if @root.dono}}<button type="button" class="eem-bt mini ic" data-action="componenteQtd" data-delta="1" data-tooltip="Ganhar 1" aria-label="Ganhar 1"><i class="fa-solid fa-plus"></i></button>{{/if}}
+          {{#if @root.dono}}<button type="button" class="eem-bt q p" data-action="componenteQtd" data-delta="-1" data-tooltip="Gastar 1" aria-label="Gastar 1"><i class="fa-solid fa-minus"></i></button>{{/if}}
+          <b class="leh-qtd">{{qtd}}</b>
+          {{#if @root.dono}}<button type="button" class="eem-bt q p" data-action="componenteQtd" data-delta="1" data-tooltip="Ganhar 1" aria-label="Ganhar 1"><i class="fa-solid fa-plus"></i></button>{{/if}}
         </div>
         <div class="leh-item-texto">{{{texto}}}</div>
       </li>

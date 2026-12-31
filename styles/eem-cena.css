@@ -1,0 +1,190 @@
+/* Cenário desenhado: base visual das fichas e do HUD de Land of Eem.
+   O mesmo arquivo vai nos módulos eem-ficha-personalizada e land-of-eem-hud. Mude aqui e copie para o outro.
+   As peças (botões, placas, página, corações) são SVG em assets/arte, usadas como bordas de 9 fatias.
+   Fica numa camada para as regras de cada módulo valerem mais que a base, em qualquer ordem de carregamento. */
+@layer eem-cena {
+@font-face { font-family: 'Sancreek'; font-weight: 400; font-display: swap; src: url('../assets/fontes/sancreek-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'IM Fell DW Pica'; font-weight: 400; font-display: swap; src: url('../assets/fontes/im-fell-dw-pica-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Londrina Solid'; font-weight: 400; font-display: swap; src: url('../assets/fontes/londrina-solid-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Londrina Solid'; font-weight: 900; font-display: swap; src: url('../assets/fontes/londrina-solid-latin-900-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Eem Jost'; font-weight: 400; font-display: swap; src: url('../assets/fontes/jost-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Eem Jost'; font-weight: 400; font-style: italic; font-display: swap; src: url('../assets/fontes/jost-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Eem Jost'; font-weight: 600 700; font-display: swap; src: url('../assets/fontes/jost-latin-600-normal.woff2') format('woff2'); }
+
+.eem-cena {
+  --nanquim: #231f20; --cinza: #5d534d; --creme: #fffbe9; --laranja: #a24a08; --verm: #b3210c; --azul: #12b6ed;
+  --logo: 'Sancreek', 'Rockwell', serif; --fell: 'IM Fell DW Pica', 'Palatino Linotype', serif; --pl: 'Londrina Solid', 'Trebuchet MS', sans-serif; --tx: 'Eem Jost', 'Jost', 'Futura', sans-serif;
+  --class-color: var(--laranja);
+  --color-text-primary: var(--nanquim); --color-text-secondary: var(--cinza); --color-text-emphatic: var(--nanquim); --color-text-subtle: var(--cinza);
+  --color-form-label: var(--nanquim); --color-form-hint: var(--cinza); --color-text-hyperlink: var(--laranja); --input-text-color: var(--nanquim);
+  --font-body: var(--tx); --font-primary: var(--tx); --font-h1: var(--fell); --font-h2: var(--fell); --font-h3: var(--fell); --font-h4: var(--fell);
+}
+
+/* ------------------------------------------------ janela: o cenário é o fundo */
+.application.eem-cena {
+  --header-height: 46px;
+  background: #2b3a33 50% 100% / cover no-repeat; border: 0; border-radius: 18px; padding: 0; overflow: visible; color: var(--nanquim); backdrop-filter: none;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .5);
+}
+.application.eem-cena::after { content: ''; position: absolute; inset: -5px; border: 22px solid transparent; border-image: url('../assets/arte/moldura.svg') 24 stretch; pointer-events: none; z-index: 5; }
+.application.eem-cena > .window-header { position: absolute; inset: 0 0 auto 0; height: 56px; padding: 14px 16px 0 26px; gap: 6px; background: none; border: 0; z-index: 4; align-items: center; justify-content: flex-end; color: var(--creme); }
+.application.eem-cena > .window-header :is(.window-title, .window-icon) { visibility: hidden; }
+.application.eem-cena:is(.minimized, .minimizing, .maximizing) > .window-header { position: relative; }
+.application.eem-cena:is(.minimized, .minimizing, .maximizing) > .window-header .window-title { visibility: visible; font: 400 21px/1.1 var(--fell); color: var(--creme); -webkit-text-stroke: 4px #2f2620; paint-order: stroke fill; }
+.application.eem-cena:is(.minimized, .minimizing, .maximizing) > .window-content { display: none; }
+.application.eem-cena.minimized { min-width: 0; min-height: 0; border-radius: 12px; }
+.application.eem-cena.minimized::after { inset: -3px; border-width: 12px; }
+.application.eem-cena.minimized > .window-header { padding: 0 10px 2px 16px; height: 46px; }
+.application.eem-cena.minimized > .window-header [data-action="toggleControls"] { display: none; }
+.application.eem-cena.minimized > .window-header .eem-so-aberta { display: none; }
+.application.eem-cena > .window-content { position: relative; flex: 1; min-height: 0; overflow: visible; background: none; border: 0; padding: 0; gap: 0; color: var(--nanquim); font: 400 16px/1.38 var(--tx); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.application.eem-cena > .window-resize-handle { z-index: 6; right: 3px; bottom: 3px; }
+.application.eem-cena > .window-header button.header-control {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 36px; height: 36px; min-height: 0; margin: 0; padding: 0 0 2px; color: var(--nanquim); background: none; box-shadow: none; border: solid transparent; border-width: 8px; border-radius: 0;
+  border-image: url('../assets/arte/bt-papel.svg') 18 20 fill stretch; font-size: 15px; transition: transform .12s; opacity: 1; text-shadow: none;
+}
+.application.eem-cena > .window-header button.header-control:hover { transform: translateY(-2px) rotate(-1deg); background: none; color: var(--nanquim); }
+.application.eem-cena > .window-header button.header-control.largo { width: auto; font: 400 18px/1 var(--pl); padding: 0 4px 2px; }
+.application.eem-cena > .window-header button.header-control.largo i { font-size: 14px; }
+
+/* ------------------------------------------------ letras */
+.eem-cena .window-content :is(h1, h2, h3, h4) { margin: 0; border: 0; padding: 0; text-shadow: none; letter-spacing: 0; text-transform: none; color: var(--nanquim); }
+.eem-cena .window-content h2 { font: 400 31px/1 var(--fell); color: var(--laranja); }
+.eem-cena .window-content h3 { font: 400 23px/1.05 var(--pl); }
+.eem-cena .window-content h4 { font: 400 20px/1.1 var(--pl); }
+.eem-cena .window-content p { margin: 0 0 .4em; }
+.eem-cena .window-content p:last-child { margin-bottom: 0; }
+.eem-cena .window-content img { border: 0; }
+.eem-cena .window-content hr { border: 0; height: 8px; background: url('../assets/arte/fio.svg') center / 100% 100%; margin: .5em 0; }
+.eem-cena .window-content :is(b, strong) { font-weight: 600; }
+/* nome: letras do logotipo, ouro com a lateral marrom */
+.eem-cena .window-content .eem-nome { font: 400 72px/1 var(--logo); color: #fcc22e; -webkit-text-stroke: .1em #4a2413; paint-order: stroke fill; filter: drop-shadow(0 .055em 0 #8a4420) drop-shadow(0 .028em 0 #4a2413); letter-spacing: .5px; overflow-wrap: anywhere; }
+/* letras do mapa e rótulos: creme com contorno, legíveis em qualquer cenário */
+.eem-cena .eem-mapa { font: 400 27px/1.1 var(--fell); color: var(--creme); -webkit-text-stroke: 5px #2f2620; paint-order: stroke fill; }
+.eem-cena .eem-rot { font: 400 17px/1 var(--pl); color: var(--creme); -webkit-text-stroke: 4.5px #3a2a20; paint-order: stroke fill; letter-spacing: .3px; white-space: nowrap; }
+.eem-cena .eem-cont { color: var(--creme); -webkit-text-stroke: 5px var(--nanquim); paint-order: stroke fill; }
+.eem-cena .eem-sub { font: 400 15px/1.25 var(--tx); color: var(--cinza); }
+.eem-cena .eem-lin { display: flex; align-items: center; gap: 10px; }
+.eem-cena .eem-lin.quebra { flex-wrap: wrap; }
+.eem-cena .eem-esp { flex: 1; min-width: 0; }
+.eem-cena [hidden] { display: none !important; }
+
+/* ------------------------------------------------ botões */
+.eem-cena .eem-bt {
+  appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: auto; height: auto; min-height: 40px; margin: -3px; padding: 0 9px 3px; font: 400 18px/1 var(--pl); letter-spacing: .2px; color: var(--nanquim); text-shadow: none; text-decoration: none; white-space: nowrap; cursor: pointer;
+  background: none; box-shadow: none; border-radius: 0; border: solid transparent; border-width: 9px 10px; border-image: url('../assets/arte/bt-papel.svg') 18 20 fill stretch; transition: transform .12s;
+}
+.eem-cena .eem-bt:hover { transform: translateY(-2px) rotate(-1deg); background: none; color: var(--nanquim); }
+.eem-cena .eem-bt:active { transform: translateY(2px); }
+.eem-cena .eem-bt i { margin: 0; font-size: 14px; line-height: 1; }
+.eem-cena .eem-bt.o { border-image-source: url('../assets/arte/bt-ouro.svg'); }
+.eem-cena .eem-bt.v { border-image-source: url('../assets/arte/bt-verde.svg'); }
+.eem-cena .eem-bt.r { border-image-source: url('../assets/arte/bt-roxo.svg'); }
+.eem-cena .eem-bt:is(.v, .r), .eem-cena .eem-bt:is(.v, .r):hover { color: #fff; }
+.eem-cena .eem-bt.v { text-shadow: 0 1px 0 #14491f; }
+.eem-cena .eem-bt.q { width: 42px; padding: 0 0 3px; border-width: 9px; }
+.eem-cena .eem-bt.q i { font-size: 16px; }
+.eem-cena .eem-bt.p { min-height: 32px; font-size: 16px; padding: 0 4px 2px; border-width: 8px; margin: -2px; }
+.eem-cena .eem-bt.p.q { width: 34px; padding: 0 0 2px; }
+.eem-cena .eem-bt.p.q i { font-size: 13px; }
+.eem-cena .eem-bt.largo { width: calc(100% + 6px); }
+.eem-cena .eem-bt:disabled { border-image-source: url('../assets/arte/bt-off.svg'); color: #6b625b; cursor: default; transform: none; opacity: 1; text-shadow: none; }
+.eem-cena :is(button, a, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+
+/* ------------------------------------------------ placas de encruzilhada */
+.eem-cena .eem-poste { position: relative; padding: 0 0 60px; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .2)); }
+.eem-cena .eem-poste::before { content: ''; position: absolute; left: 50%; top: -14px; bottom: 0; width: 22px; margin-left: -11px; background: linear-gradient(90deg, var(--nanquim) 0 3px, #a8692f 3px 11px, #7d4a20 11px 19px, var(--nanquim) 19px); border-radius: 7px 6px 3px 4px; border-top: 3px solid var(--nanquim); }
+.eem-cena .eem-poste::after { content: ''; position: absolute; left: 50%; bottom: -16px; width: 110px; height: 44px; margin-left: -55px; background: url('../assets/arte/base.svg') center / contain no-repeat; }
+.eem-cena .eem-placa {
+  position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 0; width: 100%; height: var(--placa, 39px); min-height: 0; margin: 0; padding: 0; font: 400 19px/1 var(--pl); letter-spacing: .2px; color: var(--nanquim); text-align: left; text-shadow: none; background: none; box-shadow: none; border-radius: 0;
+  border: solid transparent; border-width: 12px 24px 12px 16px; border-image: url('../assets/arte/placa-d.svg') 14 26 14 16 fill stretch; transition: transform .14s; cursor: default;
+}
+.eem-cena .eem-placa > span { flex: 1; white-space: nowrap; }
+.eem-cena .eem-placa > b { font: 900 21px/1 var(--pl); min-width: 27px; text-align: right; }
+.eem-cena .e .eem-placa { border-width: 12px 12px 12px 27px; border-image: url('../assets/arte/placa-e.svg') 14 16 14 26 fill stretch; }
+.eem-cena .eem-placa.t { height: calc(var(--placa, 39px) + 11px); font-size: 25px; color: #fff; border-image-source: url('../assets/arte/placa-r-d.svg'); }
+.eem-cena .eem-placa.t:not(:first-child) { margin-top: 9px; }
+.eem-cena .e .eem-placa.t { border-image-source: url('../assets/arte/placa-r-e.svg'); }
+.eem-cena .eem-placa.t > b { font-size: 26px; }
+.eem-cena .eem-placa .mais { color: #0f5a2a; }
+.eem-cena .eem-placa .menos { color: #a01505; }
+.eem-cena .eem-placa:nth-child(3n+1) { transform: rotate(-1.1deg); }
+.eem-cena .eem-placa:nth-child(3n) { transform: rotate(1.2deg); }
+.eem-cena .eem-placa[data-action] { cursor: pointer; }
+.eem-cena .eem-placa[data-action]:hover { border-image-source: url('../assets/arte/placa-hover-d.svg'); transform: rotate(-2.5deg) scale(1.04); z-index: 2; background: none; color: var(--nanquim); }
+.eem-cena .e .eem-placa[data-action]:hover { border-image-source: url('../assets/arte/placa-hover-e.svg'); transform: rotate(2.5deg) scale(1.04); }
+
+/* ------------------------------------------------ números como objetos */
+.eem-cena .eem-vit { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.eem-cena .eem-obj { --lado: 74px; position: relative; display: grid; place-items: center; width: var(--lado); height: var(--lado); min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: center / contain no-repeat; font: 900 calc(var(--lado) * .365)/1 var(--pl); white-space: nowrap; }
+.eem-cena button.eem-obj { cursor: pointer; transition: transform .14s; }
+.eem-cena button.eem-obj:hover { transform: scale(1.09) rotate(-4deg); background-color: transparent; }
+.eem-cena .eem-obj.longo { font-size: calc(var(--lado) * .3); }
+.eem-cena .eem-obj.ataque { background-image: url('../assets/arte/ataque.svg'); place-items: end; }
+.eem-cena .eem-obj.pavor { background-image: url('../assets/arte/pavor.svg'); }
+.eem-cena .eem-obj.defesa { background-image: url('../assets/arte/defesa.svg'); }
+.eem-cena .eem-obj.bloqueio { background-image: url('../assets/arte/bloqueio.svg'); }
+.eem-cena .eem-obj.acoes { background-image: url('../assets/arte/estrela.svg'); }
+.eem-cena .eem-obj.brio { background-image: url('../assets/desenhos/fogo.svg'); }
+.eem-cena .eem-obj.negociar { background-image: url('../assets/desenhos/protecao.svg'); }
+.eem-cena .eem-cora { --lado: 92px; position: relative; flex: none; width: var(--lado); height: var(--lado); background: url('../assets/arte/cor-vazio.svg') center / contain no-repeat; }
+.eem-cena .eem-cora > i { position: absolute; inset: 0; background: url('../assets/arte/cor-cheio.svg') center / contain no-repeat; clip-path: inset(calc(92% - var(--cheio, 100%) * .84) -5% -5% -5%); transition: clip-path .3s; }
+.eem-cena .eem-cora > b { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 9%; font: 900 calc(var(--lado) * .44)/1 var(--pl); }
+.eem-cena .eem-cora.zerada { filter: grayscale(.6); }
+.eem-cena .eem-estrela { width: 34px; height: 34px; min-height: 0; margin: 0; padding: 0; border: 0; box-shadow: none; border-radius: 0; background: url('../assets/arte/estrela-off.svg') center / contain no-repeat; transition: transform .14s; cursor: default; }
+.eem-cena .eem-estrela.cheia { background-image: url('../assets/arte/estrela.svg'); }
+.eem-cena .eem-estrela[data-action] { cursor: pointer; }
+.eem-cena .eem-estrela[data-action]:hover { transform: scale(1.15) rotate(12deg); background-color: transparent; }
+
+/* ------------------------------------------------ papel, tiras, fios */
+.eem-cena .eem-pag { border: solid transparent; border-width: 30px 32px 32px; border-image: url('../assets/arte/pagina.svg') 56 fill / 48px stretch; background: none; }
+.eem-cena .eem-folha { border: solid transparent; border-width: 16px; border-image: url('../assets/arte/folha.svg') 24 fill stretch; background: none; }
+.eem-cena .eem-fio { flex: none; height: 8px; background: url('../assets/arte/fio.svg') center / 100% 100%; }
+.eem-cena .eem-rola { overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: #c98a45 transparent; }
+.eem-cena .eem-tira {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: auto; height: 32px; min-height: 0; margin: 0; padding: 0 5px 1px; font: 400 17px/1 var(--pl); color: var(--nanquim); text-shadow: none; text-decoration: none; white-space: nowrap; background: none; box-shadow: none; border-radius: 0;
+  border: solid transparent; border-width: 8px 11px; border-image: url('../assets/arte/tira-papel.svg') 12 14 fill stretch; cursor: default; transition: transform .12s;
+}
+.eem-cena .eem-tira[data-action] { cursor: pointer; }
+.eem-cena .eem-tira[data-action]:hover { transform: rotate(-1.5deg) scale(1.04); background: none; color: var(--nanquim); }
+.eem-cena .eem-tira.verm, .eem-cena .eem-tira.verm[data-action]:hover { border-image-source: url('../assets/arte/tira-verm.svg'); color: #fff; }
+.eem-cena .eem-tira.azul { border-image-source: url('../assets/arte/tira-azul.svg'); }
+.eem-cena .eem-tira.ouro { border-image-source: url('../assets/arte/tira-ouro.svg'); }
+.eem-cena .eem-tira img { width: 17px; height: 17px; }
+.eem-cena .eem-barra { position: relative; height: 26px; border: solid transparent; border-width: 6px; border-image: url('../assets/arte/barra.svg') 10 stretch; background: #efe6d2 padding-box; border-radius: 9px; }
+.eem-cena .eem-barra > i { position: absolute; left: 0; top: 0; bottom: 0; max-width: 100%; background: #fcb514; box-shadow: inset 0 -5px 0 #ed8712; transition: width .25s; }
+.eem-cena .eem-barra.cheia > i { background: #ef4327; box-shadow: inset 0 -5px 0 #b9250f; }
+
+/* ------------------------------------------------ trilha: as abas são lugares no caminho */
+.eem-cena .eem-lugar { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0; width: 120px; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; text-decoration: none; text-shadow: none; cursor: pointer; transition: transform .14s; }
+.eem-cena .eem-lugar > img { width: 62px; height: 62px; overflow: visible; transition: width .14s, height .14s, margin .14s; }
+.eem-cena .eem-lugar:hover { transform: translateY(-4px); background: none; }
+.eem-cena button.eem-lugar:is(:hover, .active, [aria-pressed]) { border: 0; box-shadow: none; background: none; }
+.eem-cena button.eem-lugar:not(:focus-visible) { outline: 0; }
+.eem-cena .eem-lugar.active > img { width: 84px; height: 84px; margin-top: -22px; }
+.eem-cena .eem-lugar.active > .eem-rot { color: #fcc22e; font-size: 21px; }
+
+/* ------------------------------------------------ Habilidades e itens */
+.eem-cena .eem-hab { display: flex; gap: 13px; align-items: flex-start; margin: 0; }
+.eem-cena .eem-hab > img, .eem-cena .eem-desenho { flex: none; width: 62px; height: 62px; margin-top: -3px; object-fit: contain; }
+.eem-cena .eem-usos { display: inline-flex; gap: 2px; vertical-align: middle; }
+.eem-cena .eem-uso { width: 21px; height: 21px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: url('../assets/arte/uso-off.svg') center / contain no-repeat; }
+.eem-cena .eem-uso.cheio { background-image: url('../assets/arte/uso.svg'); }
+.eem-cena .eem-uso[data-action] { cursor: pointer; }
+.eem-cena .eem-uso[data-action]:hover { transform: scale(1.18); background-color: transparent; }
+
+/* ------------------------------------------------ campos */
+.eem-cena :is(input[type=text], input[type=number], input[type=search], input:not([type]), select, textarea) {
+  height: 34px; padding: 0 9px; background: #fff; border: 2.5px solid var(--nanquim); border-radius: 9px 7px 10px 6px; color: var(--nanquim); font: 600 16px/1.2 var(--tx); box-shadow: none; text-align: start; text-align-last: auto; text-shadow: none;
+}
+.eem-cena input:disabled { background: transparent; border-color: transparent; color: var(--nanquim); }
+.eem-cena :is(input, textarea)::placeholder { color: #75695f; font-weight: 400; opacity: 1; }
+.eem-cena select option { background: #fff; color: var(--nanquim); }
+.eem-cena input.eem-num { flex: none; width: 50px; padding: 0 3px; text-align: center; font: 900 19px/1 var(--pl); }
+.eem-cena prose-mirror { background: transparent; border: 0; color: var(--nanquim); font: 400 16px/1.42 var(--tx); min-height: 48px; }
+.eem-cena prose-mirror :is(.editor-content, .editor-container) { border: 0; padding: 0; }
+.eem-cena prose-mirror button.toggle { width: 34px; height: 34px; color: var(--nanquim); background: none; border: 8px solid transparent; border-image: url('../assets/arte/bt-papel.svg') 18 20 fill stretch; box-shadow: none; opacity: 1; }
+.eem-cena :is(a.content-link, a.inline-roll) { background: #fdeec4; border: 0; border-radius: 6px; color: var(--nanquim); font-weight: 600; padding: 1px 5px; text-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) { .eem-cena, .eem-cena * { transition: none !important; } }
+}

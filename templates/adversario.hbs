@@ -1,4 +1,4 @@
-{{#if palavras.length}}<div class="leh-tags">{{#each palavras}}<span class="eem-chip">{{this}}</span>{{/each}}</div>{{/if}}
+{{#if palavras.length}}<div class="leh-tags">{{#each palavras}}<span class="eem-tira">{{this}}</span>{{/each}}</div>{{/if}}
 {{> "modules/land-of-eem-hud/templates/comum.hbs" mostrarCoragem=temCoragem}}
 {{#if habilidades.length}}
 <ul class="leh-lista">
@@ -8,8 +8,8 @@
         <img src="{{icone}}" alt="">
         <div class="leh-item-nome"><b>{{nome}}</b>{{#if (or freq so)}}<small>{{freq}}{{#if (and freq so)}}, {{/if}}{{so}}</small>{{/if}}</div>
         {{#if @root.dono}}
-          <button type="button" class="eem-bt mini ic" data-action="habChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fa-solid fa-comment"></i></button>
-          {{#if ataque}}<button type="button" class="eem-bt mini v" data-action="rolarAtaque" data-tooltip="Rolar Ataque<br><em>Shift: sem janela</em>">Atacar</button>{{/if}}
+          <button type="button" class="eem-bt q p" data-action="habChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fa-solid fa-comment"></i></button>
+          {{#if ataque}}<button type="button" class="eem-bt v p" data-action="rolarAtaque" data-tooltip="Rolar Ataque<br><em>Shift: sem janela</em>">Atacar</button>{{/if}}
         {{/if}}
       </div>
       <div class="leh-item-texto">{{{texto}}}</div>
@@ -19,7 +19,7 @@
 {{/if}}
 {{#each secoes}}
   <section class="leh-secao {{#if fechada}}fechada{{/if}} {{#if perigo}}eem-aviso perigo{{/if}}" data-secao="{{id}}">
-    <h3 data-action="secao">{{titulo}} <i class="fa-solid fa-chevron-down"></i></h3>
+    <h2 data-action="secao">{{titulo}} <i class="fa-solid fa-chevron-down"></i></h2>
     <div class="leh-texto">{{{html}}}</div>
   </section>
 {{/each}}

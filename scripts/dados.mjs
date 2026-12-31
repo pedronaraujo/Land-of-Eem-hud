@@ -2,6 +2,15 @@
 
 export const ID = 'land-of-eem-hud'
 
+/** Fundo: o que a pessoa escolheu na ficha (módulo eem-ficha-personalizada), senão o do tipo do ator. */
+const CENARIOS = ['tocos', 'bosque', 'castelo', 'costa', 'acampamento', 'neve', 'penhasco', 'pantano', 'subterra', 'brasas']
+const CENARIO_DO_TIPO = { critter: 'penhasco', creature: 'pantano', creeper: 'subterra', hero: 'castelo', fiend: 'brasas' }
+export function cenarioDe(actor) {
+  const escolhido = actor?.flags?.['eem-ficha-personalizada']?.cenario
+  if (CENARIOS.includes(escolhido)) return escolhido
+  return (actor?.type === 'adversary' && CENARIO_DO_TIPO[actor.system?.type || 'creature']) || 'tocos'
+}
+
 export const PERICIAS = {
   charm: 'Charme', inspire: 'Inspirar', mettle: 'Brio', perception: 'Percepção',
   athletics: 'Atletismo', intimidate: 'Intimidação', might: 'Potência', vitality: 'Vitalidade',
@@ -37,16 +46,16 @@ export const textoPuro = (h) => String(h ?? '').replace(/<[^>]+>/g, ' ').replace
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const pavor = (s) => (s.dreadDie ? `${s.dreadDie}${s.dreadMod ? (s.dreadMod > 0 ? '+' : '−') + Math.abs(s.dreadMod) : ''}` : '')
 
-const ataque = (s) => ({ id: 'ataque', nome: 'Ataque', valor: sinal(s.attack), acao: 'rolarAtaque', icone: 'fa-dice-d12', dica: 'Rolar Ataque (1d12 + Ataque + Defesa do alvo)' })
-const dadoPavor = (s) => ({ id: 'pavor', nome: 'Pavor', valor: pavor(s) || '0', acao: s.dreadDie ? 'rolarPavor' : null, icone: 'fa-dice', dica: 'Rolar o Dado de Pavor' })
-const defesa = (s) => ({ id: 'defesa', nome: 'Defesa', valor: sinal(s.defense), escudo: 'prata' })
-const bloqueio = (s) => ({ id: 'bloqueio', nome: 'Bloqueio', valor: String(s.block ?? 0), escudo: 'bronze' })
+const ataque = (s) => ({ id: 'ataque', nome: 'Ataque', valor: sinal(s.attack), acao: 'rolarAtaque', dica: 'Rolar Ataque (1d12 + Ataque + Defesa do alvo)' })
+const dadoPavor = (s) => ({ id: 'pavor', nome: 'Pavor', valor: pavor(s) || '0', longo: pavor(s).length > 2, acao: s.dreadDie ? 'rolarPavor' : null, dica: 'Rolar o Dado de Pavor' })
+const defesa = (s) => ({ id: 'defesa', nome: 'Defesa', valor: sinal(s.defense) })
+const bloqueio = (s) => ({ id: 'bloqueio', nome: 'Bloqueio', valor: String(s.block ?? 0) })
 
 /** Coragem: valor, máximo e largura da barra. */
 function coragem(s) {
   const max = s.courage?.max ?? 0
   const valor = s.courage?.value ?? 0
-  return { valor, max, pct: pct(valor, max), baixa: max > 0 && valor / max <= 0.34 }
+  return { valor, max, pct: pct(valor, max) }
 }
 
 /** Condições ativas no ator (ids do sistema), com nome em português. */
@@ -102,10 +111,10 @@ export function contextoPC(a) {
     coragem: coragem(s),
     stats: [ataque(s), dadoPavor(s), defesa(s), bloqueio(s)],
     pm: Array.from({ length: Math.max(qmax, qval) }, (_, i) => ({ n: i + 1, cheio: i < qval })),
-    atributos: Object.entries(ATRIBUTOS).map(([id, at]) => ({
+    postes: [['vim', 'knack'], ['vigor', 'knowhow']].map((ids, i) => ({ lado: i ? 'd' : 'e', atributos: ids.map((id) => [id, ATRIBUTOS[id]]).map(([id, at]) => ({
       id, nome: at.nome, valor: sinal(s.attributes?.[id]),
       pericias: at.pericias.map((p) => ({ id: p, nome: PERICIAS[p], valor: sinal(s.skills?.[p]), alto: (s.skills?.[p] ?? 0) > 0, baixo: (s.skills?.[p] ?? 0) < 0 })),
-    })),
+    })) })),
     cacaTesouro: sinal(s.treasureHunting),
     condicoes: condicoesAtivas(a.statuses, a.efeitos),
     grupos,
@@ -262,11 +271,11 @@ export function contextoAdversario(a) {
   const tipo = s.type || 'creature'
   const lido = lerDescricao(a.descricao ?? s.description, s.class)
   const stats = [ataque(s), dadoPavor(s)]
-  if (COM_CORAGEM.includes(tipo)) stats.push({ id: 'brio', nome: 'Brio', valor: sinal(s.skills?.mettle), acao: 'rolarPericia', icone: 'fa-dice-d12', pericia: 'mettle', dica: 'Rolar Brio' })
+  if (COM_CORAGEM.includes(tipo)) stats.push({ id: 'brio', nome: 'Brio', valor: sinal(s.skills?.mettle), acao: 'rolarPericia', pericia: 'mettle', dica: 'Rolar Brio' })
   if (tipo !== 'creeper') stats.push(defesa(s))
   stats.push(bloqueio(s))
   if (s.actions) stats.push({ id: 'acoes', nome: 'Ações', valor: String(s.actions) })
-  if (COM_NEGOCIAR.includes(tipo) && s.parley) stats.push({ id: 'negociar', nome: tipo === 'critter' ? 'Domar' : 'Negociar', valor: String(s.parley) })
+  if (COM_NEGOCIAR.includes(tipo) && s.parley) stats.push({ id: 'negociar', nome: tipo === 'critter' ? 'Domar' : 'Negociar', valor: String(s.parley), longo: String(s.parley).length > 2 })
   return {
     tipo: 'adv',
     nome: a.name, img: a.img,

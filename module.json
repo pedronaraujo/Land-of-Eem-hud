@@ -2,15 +2,15 @@
   "id": "land-of-eem-hud",
   "title": "Land of Eem HUD — Ficha resumida",
   "description": "Ficha resumida de personagens, adversários, PNJs e montarias de Land of Eem, que aparece ao lado do token quando você clica com o botão direito nele (junto com o HUD do token). Inspirado no Mist HUD.",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "authors": [{ "name": "Kachium" }],
   "compatibility": { "minimum": "14", "verified": "14" },
   "relationships": {
     "systems": [{ "id": "land-of-eem-rpg", "type": "system", "compatibility": { "minimum": "2.2.0" } }],
-    "recommends": [{ "id": "eem-patreon", "type": "module", "reason": "Botão Usar nas habilidades, com a automação do módulo do Patreon." }]
+    "recommends": [{ "id": "eem-patreon", "type": "module", "reason": "Botão Usar nas habilidades, com a automação do módulo do Patreon." }, { "id": "eem-ficha-personalizada", "type": "module", "reason": "O cenário escolhido na ficha aparece também aqui, e os itens ganham os desenhos dela." }]
   },
   "esmodules": ["scripts/main.mjs"],
-  "styles": ["styles/eem-livro.css", "styles/hud.css"],
+  "styles": ["styles/eem-livro.css", "styles/eem-cena.css", "styles/hud.css"],
   "languages": [{ "lang": "pt-BR", "name": "Português (Brasil)", "path": "lang/pt-BR.json" }],
   "url": "https://github.com/pedronaraujo/Land-of-Eem-hud",
   "manifest": "https://raw.githubusercontent.com/pedronaraujo/Land-of-Eem-hud/main/module.json",
