@@ -1,5 +1,5 @@
 // Janela flutuante com a ficha resumida de um token (PC, adversário, PNJ ou montaria).
-import { ID, CONDICOES, PERICIAS, contexto, esc } from './dados.mjs'
+import { ID, CONDICOES, PERICIAS, cenarioDe, contexto, esc } from './dados.mjs'
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api
 const SISTEMA = '../../../systems/land-of-eem-rpg/system'
@@ -26,18 +26,18 @@ const abertas = new Map()
 /** Última aba vista de cada personagem (para reabrir onde parou). */
 const ultimaAba = new Map()
 export const ABAS = [
-  { id: 'personagem', nome: 'Personagem', icone: 'espadas_cruzadas' },
-  { id: 'habilidades', nome: 'Habilidades', icone: 'varinha' },
-  { id: 'inventario', nome: 'Inventário', icone: 'mochila' },
+  { id: 'personagem', nome: 'Perícias', icone: 'espadas_cruzadas' },
+  { id: 'habilidades', nome: 'Habilidades', icone: 'torre' },
+  { id: 'inventario', nome: 'Inventário', icone: 'tenda' },
 ]
 const chaveDe = (token, actor) => token?.document?.id ?? token?.id ?? actor?.id
 
 export class FichaResumida extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
-    classes: ['eem-livro', 'leh-ficha'],
+    classes: ['eem-cena', 'leh-ficha'],
     tag: 'section',
     window: { frame: true, positioned: true, resizable: false, minimizable: true, title: 'Ficha resumida' },
-    position: { width: 372, height: 'auto' },
+    position: { width: 356, height: 'auto' },
     actions: {
       abrirFicha: FichaResumida.#abrirFicha,
       fixar: FichaResumida.#fixar,
@@ -128,7 +128,7 @@ export class FichaResumida extends HandlebarsApplicationMixin(ApplicationV2) {
       const meia = (t.w * esc) / 2
       let left = c.x + meia + 70
       this.lado = 'dir'
-      if (left + larg + 80 > window.innerWidth - 310) { left = c.x - meia - 70 - larg; this.lado = 'esq' }
+      if (left + larg + 100 > window.innerWidth - 310) { left = c.x - meia - 70 - larg; this.lado = 'esq' }
       const top = Math.max(10, Math.min(c.y - (t.h * esc) / 2 - 40, window.innerHeight - 520))
       return { left: Math.max(10, left), top }
     } catch { return { left: 120, top: 100 } }
@@ -165,7 +165,7 @@ export class FichaResumida extends HandlebarsApplicationMixin(ApplicationV2) {
     const marcar = (lista) => lista?.forEach((x) => { x.aberto = this.aberto.has(x.id ?? `h${x.i}`) })
     const fechada = (id, padrao) => (this.secoes.has(id) ? !this.secoes.get(id) : padrao)
     marcar(ctx.habilidades)
-    for (const h of ctx.habilidades ?? []) h.icone = desenhos?.iconeDoItem?.({ name: h.nome }) ?? `modules/${ID}/assets/icones/pata.svg`
+    for (const h of ctx.habilidades ?? []) h.icone = desenhos?.iconeDoItem?.({ name: h.nome }) ?? `modules/${ID}/assets/desenhos/pata.svg`
     ctx.descFechada = fechada('desc', ctx.tipo === 'montaria')
     for (const g of ctx.grupos ?? []) { marcar(g.itens); g.fechada = fechada(g.id, false) }
     if (ctx.inventario) {
@@ -184,7 +184,9 @@ export class FichaResumida extends HandlebarsApplicationMixin(ApplicationV2) {
     await super._onRender(context, options)
     this.element.dataset.leh = context.tipo
     this.element.dataset.theme = 'default'
-    if (context.capa) this.element.dataset.capa = context.capa
+    this.element.style.setProperty('--cena', `url("${new URL(foundry.utils.getRoute(`modules/${ID}/assets/cenarios/${cenarioDe(this.actor)}.webp`), location.origin)}")`)
+    this.#medirNome()
+    document.fonts?.load('30px Sancreek').then(() => this.#medirNome()).catch(() => {})
     conferirRecorte(this.element.querySelector('.leh-arte'))
     // Botão de fixar no cabeçalho (ao lado do fechar).
     const header = this.window?.header ?? this.element.querySelector('.window-header')
@@ -203,26 +205,33 @@ export class FichaResumida extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#botoesAbas(context.tipo === 'pc')
   }
 
-  /** Fitas marcadoras das abas, presas à borda da janela (do lado oposto ao token). */
+  #medirNome() { if (!this.minimized) ajustarNome(this.element?.querySelector('.eem-nome')) }
+
+  /** Na primeira abertura só aqui a janela já tem tamanho: é quando dá para medir o nome. */
+  setPosition(position) {
+    const p = super.setPosition(position)
+    this.#medirNome()
+    return p
+  }
+
+  /** As abas são lugares ao lado da janela (do lado oposto ao token). */
   #botoesAbas(mostrar) {
-    let nav = this.element.querySelector(':scope > .eem-fitas')
+    let nav = this.element.querySelector(':scope > .leh-lugares')
     if (!mostrar) { nav?.remove(); return }
     if (!nav) {
       nav = document.createElement('nav')
-      nav.className = 'eem-fitas so'
+      nav.className = 'leh-lugares'
       nav.setAttribute('aria-label', 'Abas da ficha')
       for (const a of ABAS) {
         const b = document.createElement('button')
-        b.type = 'button'; b.className = 'eem-fita'; b.dataset.action = 'aba'; b.dataset.aba = a.id
-        b.dataset.tooltip = a.nome; b.setAttribute('aria-label', a.nome)
-        b.innerHTML = `<img src="modules/${ID}/assets/icones/${a.icone}.svg" alt="" inert>`
+        b.type = 'button'; b.className = 'eem-lugar'; b.dataset.action = 'aba'; b.dataset.aba = a.id
+        b.innerHTML = `<img src="modules/${ID}/assets/abas/${a.icone}.svg" alt="" inert><span class="eem-rot" inert>${a.nome}</span>`
         nav.append(b)
       }
       this.element.append(nav)
     }
     this.element.dataset.lado = this.lado ?? 'dir'
     for (const b of nav.children) {
-      b.dataset.tooltipDirection = this.lado === 'esq' ? 'LEFT' : 'RIGHT'
       b.classList.toggle('active', b.dataset.aba === this.aba)
       b.setAttribute('aria-pressed', String(b.dataset.aba === this.aba))
     }
@@ -400,6 +409,19 @@ function usoDe(api, item) {
   if (api.usosRestantes?.(item) === 0) return { usar: true, usada: true, dica: a.uso?.startsWith('combate') ? 'Volta no próximo Combate' : 'Volta na próxima sessão' }
   const teste = a.teste ? [a.teste].flat().map((p) => PERICIAS[p] ?? p).join(' ou ') : a.ataque ? 'Ataque' : ''
   return { usar: true, usada: false, dica: [api.ROTULO_USO?.[a.uso], teste].filter(Boolean).join(', ') }
+}
+
+/** Diminui a letra do nome até caber na faixa; nome comprido quebra em duas linhas. */
+function ajustarNome(h) {
+  if (!h?.clientWidth) return
+  h.style.whiteSpace = 'nowrap'
+  let t = 34
+  h.style.fontSize = `${t}px`
+  while (h.scrollWidth > h.clientWidth && t > 24) h.style.fontSize = `${--t}px`
+  if (h.scrollWidth <= h.clientWidth) return
+  h.style.whiteSpace = 'normal'
+  h.style.fontSize = `${t = 21}px`
+  while (h.offsetHeight > t * 2.5 && t > 14) h.style.fontSize = `${--t}px`
 }
 
 /** Arte com fundo opaco (retrato quadrado) ganha moldura; recorte transparente fica solto. */

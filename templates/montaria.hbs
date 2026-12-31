@@ -1,3 +1,3 @@
 {{> "modules/land-of-eem-hud/templates/comum.hbs" mostrarCoragem=temCoragem}}
-{{#if atributos.length}}<div class="leh-stats">{{#each atributos}}<div class="leh-stat"><span class="eem-tit">{{nome}}</span><b class="eem-tit leh-num">{{valor}}</b></div>{{/each}}</div>{{/if}}
-{{#if descricao}}<section class="leh-secao {{#if descFechada}}fechada{{/if}}" data-secao="desc"><h3 data-action="secao">Descrição <i class="fa-solid fa-chevron-down"></i></h3><div class="leh-texto">{{{descricao}}}</div></section>{{/if}}
+{{#if atributos.length}}<div class="leh-atributos">{{#each atributos}}<div class="eem-placa t"><span>{{nome}}</span><b>{{valor}}</b></div>{{/each}}</div>{{/if}}
+{{#if descricao}}<section class="leh-secao {{#if descFechada}}fechada{{/if}}" data-secao="desc"><h2 data-action="secao">Descrição <i class="fa-solid fa-chevron-down"></i></h2><div class="leh-texto">{{{descricao}}}</div></section>{{/if}}

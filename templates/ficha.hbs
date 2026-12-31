@@ -1,13 +1,15 @@
 <div class="leh-corpo">
   <header class="leh-topo">
     <img class="leh-arte" src="{{img}}" alt="">
-    <h2>{{nome}}</h2>
-    {{#if linha}}<div class="leh-linha">{{linha}}</div>{{/if}}
+    <h2 class="eem-nome">{{nome}}</h2>
+    {{#if linha}}<div class="eem-mapa">{{linha}}</div>{{/if}}
   </header>
+  <div class="leh-folha eem-folha">
   <div class="leh-rola eem-rola">
     {{#if (eq tipo "pc")}}{{> "modules/land-of-eem-hud/templates/pc.hbs"}}{{/if}}
     {{#if (eq tipo "adv")}}{{> "modules/land-of-eem-hud/templates/adversario.hbs"}}{{/if}}
     {{#if (eq tipo "npc")}}{{> "modules/land-of-eem-hud/templates/npc.hbs"}}{{/if}}
     {{#if (eq tipo "montaria")}}{{> "modules/land-of-eem-hud/templates/montaria.hbs"}}{{/if}}
+  </div>
   </div>
 </div>

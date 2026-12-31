@@ -1,101 +1,101 @@
-/* Ficha resumida no token. A capa, os botões, as fitas e os cartões vêm de eem-livro.css. */
-.leh-ficha > .window-content { max-height: 82vh; }
-.leh-ficha:not(.minimized, .minimizing) > .window-header .window-title { visibility: hidden; }
-.leh-ficha > .window-header .window-icon { display: none; }
-.leh-ficha .leh-fixar.ativo { color: var(--gema); transform: rotate(-30deg); }
+/* Ficha resumida no token. As peças (botões, placas, objetos, tiras) estão em eem-cena.css. */
+.application.leh-ficha { background: none; box-shadow: none; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .45)); }
+.application.leh-ficha:not(.minimized)::after { content: none; }
+.application.leh-ficha.minimized { background: var(--cena) 35% 30% / 760px; }
+.application.leh-ficha:not(.minimized, .minimizing, .maximizing) > .window-header { height: 40px; padding: 8px 8px 0 120px; gap: 3px; }
+.application.leh-ficha > .window-header button.header-control { width: 32px; height: 32px; font-size: 13px; border-width: 7px; }
+.leh-ficha .leh-fixar.ativo { border-image-source: url('../assets/arte/bt-ouro.svg') !important; rotate: -14deg; }
 .leh-corpo { display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
-.leh-rola { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
 
-/* nome com a arte saindo da página */
-.leh-topo { flex: none; min-height: 74px; padding: 10px 12px 10px 112px; background: var(--luz); border-bottom: 2.5px solid var(--tinta); display: flex; flex-direction: column; justify-content: center; }
-.leh-ficha .leh-topo h2 { font-size: 23px; overflow-wrap: anywhere; }
-.leh-linha { font-size: 14.5px; line-height: 1.2; }
-.leh-arte { position: absolute; left: 12px; top: 14px; width: 100px; height: 112px; object-fit: contain; object-position: center bottom; pointer-events: none; }
-.leh-arte.moldura { top: 24px; left: 20px; width: 84px; height: 92px; object-fit: cover; object-position: center top; background: var(--folha); border: 2.5px solid var(--tinta); border-radius: 10px; }
+/* faixa do cenário com a arte saindo por cima */
+.leh-topo { position: relative; flex: none; height: 128px; padding: 46px 12px 14px 116px; border-radius: 14px; background: var(--cena) 35% 27% / 760px; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.leh-topo::before { content: ''; position: absolute; inset: -4px; border: 18px solid transparent; border-image: url('../assets/arte/moldura.svg') 24 stretch; pointer-events: none; }
+.leh-topo > * { position: relative; }
+.eem-cena.leh-ficha .leh-topo .eem-nome { font-size: 34px; padding: 0 4px 2px; margin-left: -4px; }
+.leh-topo .eem-mapa { font-size: 18px; line-height: 1.12; -webkit-text-stroke-width: 4px; }
+.leh-topo .leh-arte { position: absolute; left: -16px; top: -38px; width: 138px; height: 176px; object-fit: contain; object-position: center bottom; pointer-events: none; }
+.leh-topo .leh-arte.moldura { left: 6px; top: 2px; width: 108px; height: 122px; object-fit: cover; object-position: center top; rotate: -2deg; border: solid transparent; border-width: 9px; border-image: url('../assets/arte/folha.svg') 24 fill stretch; }
 
-/* coragem e números */
-.leh-coragem, .leh-espacos { display: flex; align-items: center; gap: 7px; }
-.leh-coragem svg { flex: none; }
-.leh-coragem b { font-size: 25px; white-space: nowrap; }
-.leh-coragem small { font-size: 15px; color: var(--tinta2); }
-.leh-coragem.baixa b { color: var(--brasa2); }
-.leh-stats { display: flex; flex-wrap: wrap; gap: 10px 4px; }
-.leh-stat { flex: 1 0 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.leh-stat > span { font-size: 14px; }
-.leh-stat .eem-bt i { font-size: 13px; }
-.leh-num { font-size: 25px; min-height: 30px; display: grid; place-items: center; }
-.leh-escudo path:first-child { fill: #A9682C; }
-.leh-escudo path:nth-child(2) { fill: #F1DDB4; }
-.leh-escudo.prata path:first-child { fill: #C3CBD3; }
-.leh-escudo.prata path:nth-child(2) { fill: #F1F4F6; }
-.leh-escudo text { font: 800 27px var(--tit); fill: #2E1B0E; }
-.leh-tags { display: flex; flex-wrap: wrap; gap: 5px; }
-.leh-ficha .leh-tags .eem-chip { min-height: 24px; padding: 0 9px; font-size: 13.5px; }
+.leh-folha { margin-top: -12px; min-height: 0; padding: 0; position: relative; }
+.leh-rola { max-height: calc(86vh - 150px); padding: 2px 4px 3px 2px; display: flex; flex-direction: column; gap: 10px; }
+.eem-cena.leh-ficha .window-content h2 { font-size: 25px; }
+.eem-cena.leh-ficha .eem-bt { min-height: 34px; font-size: 16px; }
 
-/* condições e Pontos de Missão */
+/* Coragem e números */
+.leh-vitais { display: flex; align-items: center; gap: 6px; }
+.leh-coragem { flex: none; gap: 2px; }
+.leh-coragem .eem-cora { --lado: 74px; }
+.leh-coragem > .eem-lin { gap: 3px; }
+.leh-coragem .leh-de { margin-right: 32px; gap: 6px; }
+.leh-coragem .leh-de .eem-bt { margin: -8px -2px; }
+.leh-mais-menos { display: flex; flex-direction: column; gap: 6px; }
+.leh-stats { flex: 1; display: flex; flex-wrap: wrap; justify-content: space-around; gap: 8px 0; }
+.leh-stats .eem-vit { width: 48px; gap: 3px; }
+.leh-stats .eem-obj { --lado: 46px; font-size: 20px; }
+.leh-stats .eem-obj.longo { font-size: 15px; }
+.leh-stats .eem-cont { -webkit-text-stroke-width: 4px; }
+.leh-ficha .leh-vitais .eem-rot { font-size: 14.5px; }
+/* na folha branca o rótulo dispensa o contorno */
+.leh-folha .eem-rot { color: var(--nanquim); -webkit-text-stroke-width: 0; letter-spacing: .2px; }
+
 .leh-estado { display: flex; align-items: flex-start; gap: 8px; }
 .leh-condicoes { flex: 1; display: flex; flex-wrap: wrap; gap: 5px; }
-.leh-condicoes .leh-cond { width: auto; height: 28px; min-height: 0; margin: 0; padding: 0 11px 0 8px; display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 14px; background: var(--brasa); color: #fff; font: 700 14px/1 var(--txt); box-shadow: none; cursor: default; }
-.leh-condicoes .leh-cond[data-action] { cursor: pointer; }
-.leh-condicoes .leh-cond[data-action]:hover { background: var(--brasa2); color: #fff; text-decoration: line-through; }
-.leh-cond img { width: 16px; height: 16px; }
-.leh-moedas { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: 170px; }
-.leh-moedas .leh-moeda { width: 28px; height: 28px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; cursor: default; }
-.leh-moedas .leh-moeda[data-action] { cursor: pointer; }
-.leh-moedas .leh-moeda[data-action]:hover { transform: translateY(-2px); }
-.leh-moeda svg { display: block; fill: #E9D9B2; stroke: #A28E69; }
-.leh-moeda path { fill: none; }
-.leh-moeda.cheia svg { fill: #F6BC36; stroke: #2E1B0E; }
-.leh-moeda.cheia path { fill: #FFF0B8; }
+.leh-ficha .eem-tira { height: 28px; font-size: 16px; border-width: 7px 9px; padding: 0 3px 1px; }
+.leh-estrelas { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; max-width: 160px; }
+.leh-ficha .eem-estrela { width: 29px; height: 29px; }
+.leh-tags { display: flex; flex-wrap: wrap; gap: 5px; }
 
-/* atributos e Perícias */
-.leh-atributos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
-.leh-at-topo { display: flex; justify-content: space-between; padding: 0 5px 3px 4px; font-size: 18px; }
-.leh-pericias { background: var(--folha); border-radius: 10px; overflow: hidden; }
-.leh-pericias.clicavel { border: 2px solid var(--tinta); box-shadow: 0 3px 0 var(--tinta); }
-.leh-pericias .leh-pericia { display: flex; justify-content: space-between; align-items: center; width: 100%; height: 27px; min-height: 0; margin: 0; padding: 0 9px; border: 0; border-bottom: 1px solid var(--linha); border-radius: 0; background: none; box-shadow: none; color: var(--tinta); font: 700 14.5px/1 var(--txt); }
-.leh-pericias .leh-pericia:last-child { border-bottom: 0; }
-.leh-pericias button.leh-pericia { cursor: pointer; }
-.leh-pericias button.leh-pericia:hover { background: var(--gema); color: var(--tinta); }
-.leh-pericia b { font: 800 16px/1 var(--tit); }
-.leh-pericia.alto b { color: #1F6B40; }
-.leh-pericia.baixo b { color: var(--brasa2); }
+/* placas */
+.leh-postes { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2px; margin: 0 -3px; }
+.leh-ficha .eem-placa { --placa: 32px; font-size: 17px; border-width: 10px 20px 10px 12px; }
+.leh-ficha .e .eem-placa { border-width: 10px 10px 10px 21px; }
+.leh-ficha .eem-placa > b { font-size: 18px; }
+.leh-ficha .eem-placa.t { height: 40px; font-size: 21px; }
+.leh-ficha .eem-placa.t > b { font-size: 22px; }
+.leh-ficha .eem-placa.t:not(:first-child) { margin-top: 3px; }
+.leh-atributos { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.leh-ficha .leh-atributos .eem-placa.t { margin: 0; }
 
-/* abas dos personagens */
-.leh-aba { display: none; flex-direction: column; gap: 12px; }
+/* abas: lugares ao lado da janela */
+.leh-aba { display: none; flex-direction: column; gap: 10px; }
 .leh-aba.ativa { display: flex; }
-.leh-ficha.minimized .eem-fitas { display: none; }
-.leh-ficha[data-lado="esq"] .eem-fitas { left: auto; right: calc(100% - 1px); align-items: flex-end; }
-.leh-ficha[data-lado="esq"] .eem-fita, .leh-ficha[data-lado="esq"] .eem-fita img { transform: scaleX(-1); }
+.leh-lugares { position: absolute; left: calc(100% + 2px); top: 126px; display: flex; flex-direction: column; gap: 9px; }
+.leh-ficha[data-lado="esq"] .leh-lugares { left: auto; right: calc(100% + 2px); }
+.leh-ficha:is(.minimized, .minimizing, .maximizing) .leh-lugares { display: none; }
+.leh-ficha .eem-lugar { width: 86px; }
+.leh-ficha .eem-lugar > img { width: 48px; height: 48px; }
+.leh-ficha .eem-lugar.active > img { width: 64px; height: 64px; margin: 0; }
+.leh-ficha .eem-lugar > .eem-rot { font-size: 15px; }
+.leh-ficha .eem-lugar.active > .eem-rot { font-size: 17px; }
 
 /* seções e listas */
-.leh-ficha .leh-secao h3 { display: flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; }
-.leh-secao h3 > i { font-size: 11px; color: var(--tinta2); transition: transform .15s; }
-.leh-secao.fechada h3 > i { transform: rotate(-90deg); }
-.leh-secao.fechada > :not(h3) { display: none; }
-.leh-ficha .leh-secao.perigo h3 { font-size: 17px; margin-bottom: 3px; }
-.leh-ficha .leh-secao.perigo.fechada h3 { margin: 0; }
+.leh-ficha .leh-secao h2 { display: flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; }
+.leh-secao h2 > i { font-size: 11px; color: var(--cinza); transition: transform .15s; }
+.leh-secao.fechada h2 > i { transform: rotate(-90deg); }
+.leh-secao.fechada > :not(h2) { display: none; }
+.leh-secao + .leh-secao, .leh-lista + .leh-secao { padding-top: 14px; background: url('../assets/arte/fio.svg') top center / 100% 8px no-repeat; }
 .leh-ficha .leh-lista { list-style: none; margin: 0; padding: 0; }
 .leh-ficha .leh-lista > li { margin: 0; }
 .leh-item.inativa { opacity: .55; }
-.leh-item-topo { display: flex; align-items: center; gap: 8px; padding: 5px 0; cursor: pointer; }
-.leh-item-topo > img { flex: none; width: 36px; height: 36px; object-fit: contain; }
-.leh-item-nome { flex: 1; min-width: 0; line-height: 1.15; }
-.leh-item-nome b { display: block; }
-.leh-item-topo:hover .leh-item-nome b { text-decoration: underline; text-underline-offset: 3px; }
-.leh-item-nome small { font-size: 13.5px; color: var(--tinta2); }
-.leh-item-texto { display: none; margin: 1px 0 7px; padding: 9px 11px; border-radius: 10px; background: var(--folha); }
+.leh-item-topo { display: flex; align-items: center; gap: 9px; padding: 4px 3px 4px 0; cursor: pointer; }
+.leh-item-topo > img { flex: none; width: 44px; height: 44px; object-fit: contain; }
+.leh-item-nome { flex: 1; min-width: 0; }
+.leh-ficha .leh-item-nome b { display: block; font: 400 19px/1.05 var(--pl); }
+.leh-item-topo:hover .leh-item-nome b { color: var(--laranja); }
+.leh-item-nome small { font: 400 14px/1.2 var(--tx); color: var(--cinza); }
+.leh-item-texto { display: none; margin: 1px 0 7px; padding: 4px 4px 4px 14px; border-left: 3px solid #e58a1a; }
 .leh-item.aberta .leh-item-texto { display: block; }
 .leh-item-texto, .leh-texto { font-size: 15px; line-height: 1.34; }
 .leh-ficha :is(.leh-item-texto, .leh-texto) ul { margin: 3px 0; padding-left: 18px; }
-.leh-ficha .leh-vazio { list-style: none; margin: 0; padding: 3px 0; color: var(--tinta2); font-size: 15px; }
+.leh-ficha .leh-vazio { list-style: none; margin: 0; padding: 3px 0; color: var(--cinza); font-size: 15px; }
 .leh-campo b { margin-right: 5px; }
-.leh-qtd { min-width: 20px; text-align: center; font-size: 18px; }
-.leh-materiais { margin-left: auto; font: 700 14px var(--txt); color: var(--tinta2); }
-.leh-espacos.cheio .eem-barra > i { background: var(--brasa); }
-.leh-espacos.cheio b { color: var(--brasa2); }
-.leh-ficha .leh-dado { color: var(--tinta); font-weight: 800; background: var(--gema); border-radius: 6px; padding: 0 5px; white-space: nowrap; cursor: pointer; text-shadow: none; }
-.leh-ficha .leh-cond-link { color: var(--brasa2); font-weight: 800; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; text-shadow: none; }
+.leh-espacos { display: flex; align-items: center; gap: 8px; }
+.leh-ficha .leh-espacos b { font: 400 18px/1 var(--pl); }
+.leh-ficha .leh-qtd { min-width: 20px; text-align: center; font: 900 19px/1 var(--pl); }
+.leh-materiais { margin-left: auto; font: 400 17px/1 var(--pl); color: var(--cinza); }
+.leh-ficha a:is(.leh-dado, .leh-cond-link) { font-weight: 600; white-space: nowrap; cursor: pointer; text-shadow: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.leh-ficha a.leh-dado { color: #5b3a9d; }
+.leh-ficha a.leh-cond-link { color: var(--verm); }
 
 /* botão no HUD do token */
 #token-hud .control-icon.leh-botao i { color: #F6BC36; }
